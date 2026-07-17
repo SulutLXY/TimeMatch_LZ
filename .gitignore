@@ -1,0 +1,40 @@
+## .NET Core / .NET 5+
+bin/
+obj/
+
+## Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build outputs
+publish/
+installer/TimeMatch_Setup_*.exe
+*.exe
+*.dll
+*.pdb
+*.cache
+
+## Local .NET SDK (installed by dotnet-install script)
+.dotnet/
+dotnet-install.sh
+dotnet-install.ps1
+
+## IDE
+.idea/
+.vscode/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Logs
+*.log
+
+## User secrets / settings
+*.settings.json
+
+## Test outputs (optional)
+TestData/output/
