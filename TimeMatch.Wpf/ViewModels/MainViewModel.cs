@@ -35,9 +35,6 @@ public partial class MainViewModel : ObservableObject
     private string _apiKey = string.Empty;
 
     [ObservableProperty]
-    private string _l2CategoryTablePath = string.Empty;
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanStartProcessing))]
     private ProcessingMode _selectedMode = ProcessingMode.VideoAndTable;
 
@@ -83,7 +80,6 @@ public partial class MainViewModel : ObservableObject
         var settings = ConfigManager.Load();
         SourceFolder = settings.SourceFolderPath;
         TableFile = settings.TableFilePath;
-        L2CategoryTablePath = settings.L2CategoryTablePath;
         OutputFolder = settings.OutputFolderPath;
         ApiKey = settings.DeepSeekApiKey;
         SelectedMode = settings.LastMode;
@@ -95,7 +91,6 @@ public partial class MainViewModel : ObservableObject
         {
             SourceFolderPath = SourceFolder,
             TableFilePath = TableFile,
-            L2CategoryTablePath = L2CategoryTablePath,
             OutputFolderPath = OutputFolder,
             DeepSeekApiKey = ApiKey,
             LastMode = SelectedMode
@@ -138,22 +133,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void BrowseL2CategoryTable()
+    private void OpenConfigLibrary()
     {
-        var dialog = new OpenFileDialog
+        var window = new ConfigLibraryWindow
         {
-            Title = "选择 L2 分类库",
-            Filter = "表格文件|*.xlsx;*.xls;*.csv",
-            InitialDirectory = string.IsNullOrEmpty(L2CategoryTablePath) || !File.Exists(L2CategoryTablePath)
-                ? (string.IsNullOrEmpty(TableFile) || !File.Exists(TableFile)
-                    ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
-                    : Path.GetDirectoryName(TableFile)!)
-                : Path.GetDirectoryName(L2CategoryTablePath)
+            Owner = Application.Current.MainWindow
         };
-        if (dialog.ShowDialog() == true)
-        {
-            L2CategoryTablePath = dialog.FileName;
-        }
+        window.ShowDialog();
     }
 
     [RelayCommand]
@@ -268,10 +254,9 @@ public partial class MainViewModel : ObservableObject
         if (needClassify.Count > 0 && !string.IsNullOrWhiteSpace(ApiKey))
         {
             AppendLog($"开始 AI 分类（{needClassify.Count} 条）...");
-            var l2Categories = L2CategoryLibraryReader.Read(L2CategoryTablePath);
-            if (l2Categories.Count > 0)
-                AppendLog($"已加载 L2 分类库：{l2Categories.Count} 个分类");
-            Classifier.ClassifyAsync(needClassify, ApiKey, l2Categories, CreateStageProgress("AI 分类", 0.70), _cts!.Token).GetAwaiter().GetResult();
+            var library = CategoryLibraryManager.Load();
+            AppendLog($"已加载分类库：L1 {library.L1Rules.Count} 条，L2 {library.L2Categories.Count} 条");
+            Classifier.ClassifyAsync(needClassify, ApiKey, library, CreateStageProgress("AI 分类", 0.70), _cts!.Token).GetAwaiter().GetResult();
             CompleteStage();
             AppendLog("AI 分类完成");
         }
@@ -307,10 +292,9 @@ public partial class MainViewModel : ObservableObject
         if (needClassify.Count > 0 && !string.IsNullOrWhiteSpace(ApiKey))
         {
             AppendLog($"开始 AI 分类（{needClassify.Count} 条）...");
-            var l2Categories = L2CategoryLibraryReader.Read(L2CategoryTablePath);
-            if (l2Categories.Count > 0)
-                AppendLog($"已加载 L2 分类库：{l2Categories.Count} 个分类");
-            Classifier.ClassifyAsync(needClassify, ApiKey, l2Categories, CreateStageProgress("AI 分类", 0.60), _cts!.Token).GetAwaiter().GetResult();
+            var library = CategoryLibraryManager.Load();
+            AppendLog($"已加载分类库：L1 {library.L1Rules.Count} 条，L2 {library.L2Categories.Count} 条");
+            Classifier.ClassifyAsync(needClassify, ApiKey, library, CreateStageProgress("AI 分类", 0.60), _cts!.Token).GetAwaiter().GetResult();
             CompleteStage();
             AppendLog("AI 分类完成");
         }

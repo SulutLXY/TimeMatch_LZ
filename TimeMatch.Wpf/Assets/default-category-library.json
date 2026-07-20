@@ -1,0 +1,67 @@
+{
+  "L1Rules": [
+    {
+      "Name": "\u7CFB\u7EDF\u63D0\u793A",
+      "Keywords": [
+        "\u7CFB\u7EDF\uFF1A",
+        "\u606D\u559C\u5BBF\u4E3B",
+        "\u7CFB\u7EDF\u5012\u8BA1\u65F6",
+        "\u6BCF\u65E5\u7B7E\u5230",
+        "\u7CFB\u7EDF\u63D0\u793A",
+        "OS",
+        "\u8B66\u544A",
+        "\u4EFB\u52A1\u5B8C\u6210",
+        "\u5956\u52B1",
+        "\u4FEE\u4E3A",
+        "\u529F\u6CD5"
+      ],
+      "EffectPrompt": ""
+    },
+    {
+      "Name": "\u5A01\u4E9A",
+      "Keywords": [
+        "\u5A01\u4E9A",
+        "\u540A\u5A01\u4E9A",
+        "\u94A2\u4E1D"
+      ],
+      "EffectPrompt": "\u4FDD\u6301\u539F\u89C6\u9891\u7684\u4EBA\u7269\u3001\u53E3\u578B\u3001\u7AD9\u4F4D\u3001\u52A8\u4F5C\u3001\u8FD0\u955C\u3001\u955C\u5934\u3001\u666F\u522B\u3001\u6784\u56FE\u3001\u673A\u4F4D\u3001\u573A\u666F\u5E03\u5C40\u3001\u80CC\u666F\u7A7A\u95F4\u5173\u7CFB\u3001\u7269\u54C1\u5B8C\u5168\u6309\u53C2\u8003\u89C6\u9891\u4E0D\u53D8\u3002\u53EA\u5BF9\u00A0\u6807\u6CE8 (36).png\u00A0\r\n\u753B\u7EA2\u5708\u7684\u5A01\u4E9A\u505A\u53BB\u9664\u5904\u7406\r\n\u4F7F\u7528Googleflow\u751F\u6210"
+    }
+  ],
+  "L2Categories": [
+    {
+      "Name": "\u80CC\u666F\u4FEE\u6539",
+      "PromptPhrases": [
+        "\u80CC\u666F\u6539\u4E3A"
+      ],
+      "EffectPrompt": ""
+    },
+    {
+      "Name": "\u5149\u6D41\u53D8\u4EBA",
+      "PromptPhrases": [
+        "\u5149\u6D41\u53D8\u4E3A\u4EBA\u5F62,\u9053\u5149\u53D8\u4E3A\u4EBA\u5F62,\u9053\u5149\u53D8\u4E3A\u4EBA"
+      ],
+      "EffectPrompt": ""
+    },
+    {
+      "Name": "\u80FD\u91CF\u6C47\u96C6",
+      "PromptPhrases": [
+        "\u80FD\u91CF\u6C47\u96C6,"
+      ],
+      "EffectPrompt": ""
+    },
+    {
+      "Name": "\u5149\u5165\u573A",
+      "PromptPhrases": [
+        "\u9053\u5149\u5165\u573A,\u5149\u6D41\u5165\u573A"
+      ],
+      "EffectPrompt": ""
+    },
+    {
+      "Name": "\u6C14\u6D41\u7F20\u7ED5",
+      "PromptPhrases": [
+        "\u5149\u6D41\u73AF\u7ED5\u5468\u8EAB,\u6C14\u6D41\u73AF\u7ED5"
+      ],
+      "EffectPrompt": ""
+    }
+  ]
+}

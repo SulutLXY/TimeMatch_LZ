@@ -16,6 +16,7 @@ public static class OutputWriter
         ["Priority"] = "优先级",
         ["RequirementText"] = "修改要求",
         ["Category"] = "需求分类",
+        ["EffectPrompt"] = "特效提示词参考",
         ["ClassificationReason"] = "特效描述",
         ["ActualDuration"] = "原始时长",
         ["RelativePath"] = "相对路径",
@@ -31,7 +32,7 @@ public static class OutputWriter
 
     private static readonly List<string> PriorityColumns = new()
     {
-        "文件名", "优先级", "修改要求", "需求分类", "特效描述", "原始时长",
+        "文件名", "优先级", "修改要求", "需求分类", "特效提示词参考", "特效描述", "原始时长",
         "相对路径", "背景处理", "备注", "负责人", "当前进度",
         "低于4秒标记", "低于2秒标记", "时长校验", "来源标记"
     };
@@ -200,6 +201,7 @@ public static class OutputWriter
             "Priority" => row.Priority,
             "RequirementText" => row.RequirementText,
             "Category" => row.Category,
+            "EffectPrompt" => row.EffectPrompt,
             "ClassificationReason" => row.ClassificationReason,
             "ActualDuration" => row.ActualDuration,
             "RelativePath" => row.RelativePath,

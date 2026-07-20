@@ -13,6 +13,7 @@
         <conv:BoolToYesNoConverter x:Key="BoolToYesNoConverter" />
         <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
         <conv:ProcessingModeDescriptionConverter x:Key="ProcessingModeDescriptionConverter" />
+        <conv:StringListJoinConverter x:Key="StringListJoinConverter" />
 
         <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16" />

@@ -9,6 +9,7 @@ public class MatchResult
     public string CategoryLevel { get; set; } = string.Empty;
     public double Confidence { get; set; }
     public string ClassificationReason { get; set; } = string.Empty;
+    public string EffectPrompt { get; set; } = string.Empty;
     public string Priority { get; set; } = string.Empty;
     public string Background { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;

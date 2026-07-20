@@ -33,13 +33,15 @@ public static class Classifier
     public static async Task ClassifyAsync(
         List<MatchResult> rows,
         string apiKey,
-        List<L2Category>? l2Categories = null,
+        CategoryLibrary? categoryLibrary = null,
         IProgress<double>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        l2Categories ??= new List<L2Category>();
+        categoryLibrary ??= CategoryLibraryManager.Load();
         if (rows.Count == 0)
             return;
+
+        var l2CategoryNames = categoryLibrary.L2Categories.Select(c => c.Name).ToHashSet();
 
         // 初始化
         foreach (var row in rows)
@@ -64,13 +66,13 @@ public static class Classifier
                 continue;
             }
 
-            var l1Result = RuleEngine.Classify(text);
+            var l1Result = RuleEngine.Classify(text, categoryLibrary);
             if (l1Result != null)
             {
                 rows[i].Category = l1Result;
                 rows[i].CategoryLevel = "L1";
                 rows[i].Confidence = 1;
-                rows[i].ClassificationReason = $"命中规则：{l1Result}";
+                rows[i].ClassificationReason = $"命中 L1 规则：{l1Result}";
                 continue;
             }
 
@@ -106,8 +108,8 @@ public static class Classifier
             return;
         }
 
-        // L2 批量 AI 分类
-        var client = new DeepSeekClient(apiKey, l2Categories);
+        // AI 批量分类（L2 / L3）
+        var client = new DeepSeekClient(apiKey, categoryLibrary);
         var batchResults = await client.ClassifyBatchAsync(relatedItems, progress, cancellationToken);
 
         // 同义词标准化
@@ -119,9 +121,9 @@ public static class Classifier
             }
         }
 
-        // 低频归并（仅对不在 L2 分类库中的分类生效）
-        var libraryCategoryNames = l2Categories.Select(c => c.Name).ToHashSet();
-        batchResults = MergeLowFrequency(batchResults, libraryCategoryNames);
+        // 低频归并（仅对 L3 自创分类生效）
+        batchResults = MergeLowFrequency(batchResults, l2CategoryNames);
+
         foreach (var result in batchResults)
         {
             if (!rowIndexMap.TryGetValue(result.RowNumber, out var idx))
@@ -130,7 +132,7 @@ public static class Classifier
             if (!string.IsNullOrEmpty(result.Category) && result.Category != "其他" && result.Confidence >= 0.6)
             {
                 rows[idx].Category = result.Category;
-                rows[idx].CategoryLevel = "L2";
+                rows[idx].CategoryLevel = l2CategoryNames.Contains(result.Category) ? "L2" : "L3";
                 rows[idx].Confidence = result.Confidence;
                 rows[idx].ClassificationReason = result.Reasoning;
             }
@@ -140,6 +142,22 @@ public static class Classifier
                 rows[idx].CategoryLevel = "OTHER";
                 rows[idx].Confidence = result.Confidence;
                 rows[idx].ClassificationReason = result.Reasoning;
+            }
+        }
+
+        // 为 L1/L2 分类结果填充特效提示词参考
+        var l1EffectPrompts = categoryLibrary.L1Rules.ToDictionary(r => r.Name, r => r.EffectPrompt);
+        var l2EffectPrompts = categoryLibrary.L2Categories.ToDictionary(c => c.Name, c => c.EffectPrompt);
+
+        foreach (var row in rows)
+        {
+            if (row.CategoryLevel == "L1" && l1EffectPrompts.TryGetValue(row.Category, out var l1Prompt))
+            {
+                row.EffectPrompt = l1Prompt;
+            }
+            else if (row.CategoryLevel == "L2" && l2EffectPrompts.TryGetValue(row.Category, out var l2Prompt))
+            {
+                row.EffectPrompt = l2Prompt;
             }
         }
     }
@@ -156,10 +174,11 @@ public static class Classifier
         return name;
     }
 
-    private static List<ClassificationResult> MergeLowFrequency(List<ClassificationResult> results, HashSet<string> libraryCategoryNames)
+    private static List<ClassificationResult> MergeLowFrequency(List<ClassificationResult> results, HashSet<string> l2CategoryNames)
     {
+        // 只统计 L3 分类（不在 L2 库中且不是“其他”）
         var counts = results
-            .Where(r => !string.IsNullOrEmpty(r.Category) && r.Category != "其他" && !libraryCategoryNames.Contains(r.Category))
+            .Where(r => !string.IsNullOrEmpty(r.Category) && r.Category != "其他" && !l2CategoryNames.Contains(r.Category))
             .GroupBy(r => r.Category)
             .ToDictionary(g => g.Key, g => g.Count());
 

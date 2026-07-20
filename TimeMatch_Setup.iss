@@ -1,6 +1,6 @@
 ; TimeMatch WPF 安装包脚本
 #define MyAppName "TimeMatch"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "TimeMatch"
 #define MyAppExeName "TimeMatch.exe"
 
@@ -18,8 +18,11 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=admin
-SetupIconFile=
+SetupIconFile=TimeMatch.Wpf\Assets\app-icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
+
+[Languages]
+Name: "chinesesimplified"; MessagesFile: "installer\ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

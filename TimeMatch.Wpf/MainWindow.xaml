@@ -69,11 +69,8 @@
                     <Border Style="{StaticResource SectionBorderStyle}">
                         <StackPanel>
                             <TextBlock Text="L2 分类库" Style="{StaticResource HeaderTextStyle}" />
-                            <TextBox Text="{Binding L2CategoryTablePath, UpdateSourceTrigger=PropertyChanged}"
-                                     IsReadOnly="True" Padding="8" Margin="0,0,0,8"
-                                     ToolTip="{Binding L2CategoryTablePath}" />
-                            <Button Content="浏览..." Command="{Binding BrowseL2CategoryTableCommand}" />
-                            <TextBlock Text="可选：提供 Excel 分类库后，AI 会优先使用库中分类" FontSize="11" Foreground="#666666" Margin="0,8,0,0" />
+                            <Button Content="打开配置库" Command="{Binding OpenConfigLibraryCommand}" Padding="8" Margin="0,0,0,4" />
+                            <TextBlock Text="配置 L1 规则与 L2 类型，AI 分类时会参考 L2 库" FontSize="11" Foreground="#666666" />
                         </StackPanel>
                     </Border>
 
@@ -213,7 +210,7 @@
 
         <!-- Footer -->
         <Border Grid.Row="2" Background="#1E1E1E" Padding="16,6">
-            <TextBlock Text="TimeMatch v1.0 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
+            <TextBlock Text="TimeMatch v1.0.1 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
         </Border>
     </Grid>
 </Window>

@@ -21,14 +21,14 @@ public class DeepSeekClient
     private readonly string _apiKey;
     private readonly string _apiUrl;
     private readonly string _model;
-    private readonly IReadOnlyList<L2Category> _l2Categories;
+    private readonly CategoryLibrary _categoryLibrary;
 
-    public DeepSeekClient(string apiKey, IReadOnlyList<L2Category>? l2Categories = null, string? apiUrl = null, string? model = null)
+    public DeepSeekClient(string apiKey, CategoryLibrary? categoryLibrary = null, string? apiUrl = null, string? model = null)
     {
         _apiKey = apiKey;
         _apiUrl = apiUrl ?? DefaultApiUrl;
         _model = model ?? DefaultModel;
-        _l2Categories = l2Categories ?? new List<L2Category>();
+        _categoryLibrary = categoryLibrary ?? new CategoryLibrary();
         _httpClient = new HttpClient();
         _httpClient.Timeout = TimeSpan.FromSeconds(120);
         _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
@@ -123,13 +123,18 @@ public class DeepSeekClient
         var itemsStr = string.Join("\n", items.Select(i =>
             $"{i.RowNumber} | {i.Text.Replace("\n", " ")}"));
 
-        var libraryText = BuildLibraryText();
+        var l1Text = BuildL1Text();
+        var l2Text = BuildL2Text();
 
         return $"你是一个影视分镜需求分类专家。请为以下分镜修改表中的每一行需求，按“主体 + 动作”的方式给出一个具体可制作的分类名称。\n\n" +
-            "【程序侧强制分类（L1）】：系统提示、威亚\n" +
-            "- 仅当需求明确属于以上分类时才使用。\n\n" +
-            "【L2 分类库】（优先使用以下分类；若需求无法匹配，可自创一个符合“主体+动作”格式的新分类，但自创分类可能被程序低频归并）：\n" +
-            $"{libraryText}\n\n" +
+            "【程序侧强制分类（L1）】\n" +
+            "以下分类由程序根据关键词强制匹配，你无需再判断，但可作为参考：\n" +
+            $"{l1Text}\n\n" +
+            "【L2 分类库】\n" +
+            "以下分类由配置库存储。请优先使用这些分类名称；提示词短句仅为参考示例，帮助你理解该类型的边界，如果需求语义上符合该类型，即使表述不同也请归入该 L2 分类。\n" +
+            $"{l2Text}\n\n" +
+            "【L3 自由分类】\n" +
+            "如果需求无法匹配任何 L1 或 L2 分类，请自创一个符合“主体+动作”格式的分类名称。自创分类可能被程序低频归并。\n\n" +
             "【分类要求】：\n" +
             "1. 对每个需求提取三个要素：\n" +
             "   - 主体（什么）：光球、光束、气流、气浪、剑气、锁链、法术、火焰、水花、烟雾、眼睛、能量、背景 等\n" +
@@ -159,18 +164,33 @@ public class DeepSeekClient
             "3. 分类名称必须具体到可制作层面，优先采用“{颜色/效果}{主体}{动作}”或“{主体}{动作}”的格式。";
     }
 
-    private string BuildLibraryText()
+    private string BuildL1Text()
     {
-        if (_l2Categories.Count == 0)
-            return "（未提供 L2 分类库，请自行判断合适的分类）";
+        if (_categoryLibrary.L1Rules.Count == 0)
+            return "（未配置 L1 规则）";
 
         var lines = new List<string>();
-        for (int i = 0; i < _l2Categories.Count; i++)
+        for (int i = 0; i < _categoryLibrary.L1Rules.Count; i++)
         {
-            var c = _l2Categories[i];
-            var keywords = c.Keywords.Count > 0 ? $"（关键词示例：{c.KeywordsText}）" : string.Empty;
-            var desc = !string.IsNullOrWhiteSpace(c.Description) ? $" - {c.Description}" : string.Empty;
-            lines.Add($"{i + 1}. {c.Name}{keywords}{desc}");
+            var r = _categoryLibrary.L1Rules[i];
+            var keywords = r.Keywords.Count > 0 ? string.Join(", ", r.Keywords) : string.Empty;
+            lines.Add($"{i + 1}. {r.Name}（关键词：{keywords}）");
+        }
+
+        return string.Join("\n", lines);
+    }
+
+    private string BuildL2Text()
+    {
+        if (_categoryLibrary.L2Categories.Count == 0)
+            return "（未配置 L2 分类库，请自行判断合适的分类）";
+
+        var lines = new List<string>();
+        for (int i = 0; i < _categoryLibrary.L2Categories.Count; i++)
+        {
+            var c = _categoryLibrary.L2Categories[i];
+            var phrases = c.PromptPhrases.Count > 0 ? string.Join(" / ", c.PromptPhrases) : string.Empty;
+            lines.Add($"{i + 1}. {c.Name}（参考：{phrases}）");
         }
 
         return string.Join("\n", lines);
