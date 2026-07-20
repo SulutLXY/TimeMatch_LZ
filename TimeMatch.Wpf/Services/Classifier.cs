@@ -41,7 +41,9 @@ public static class Classifier
         if (rows.Count == 0)
             return;
 
-        var l2CategoryNames = categoryLibrary.L2Categories.Select(c => c.Name).ToHashSet();
+        var l2CategoryNames = categoryLibrary.L2Categories
+            .Select(c => c.Name.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // 初始化
         foreach (var row in rows)
@@ -146,8 +148,14 @@ public static class Classifier
         }
 
         // 为 L1/L2 分类结果填充特效提示词参考
-        var l1EffectPrompts = categoryLibrary.L1Rules.ToDictionary(r => r.Name, r => r.EffectPrompt);
-        var l2EffectPrompts = categoryLibrary.L2Categories.ToDictionary(c => c.Name, c => c.EffectPrompt);
+        var l1EffectPrompts = categoryLibrary.L1Rules.ToDictionary(
+            r => r.Name.Trim(),
+            r => r.EffectPrompt,
+            StringComparer.OrdinalIgnoreCase);
+        var l2EffectPrompts = categoryLibrary.L2Categories.ToDictionary(
+            c => c.Name.Trim(),
+            c => c.EffectPrompt,
+            StringComparer.OrdinalIgnoreCase);
 
         foreach (var row in rows)
         {
@@ -171,7 +179,7 @@ public static class Classifier
                 name = name.Replace(old, ActionSynonyms[old]);
             }
         }
-        return name;
+        return name.Trim();
     }
 
     private static List<ClassificationResult> MergeLowFrequency(List<ClassificationResult> results, HashSet<string> l2CategoryNames)

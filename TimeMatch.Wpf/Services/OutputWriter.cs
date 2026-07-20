@@ -149,8 +149,12 @@ public static class OutputWriter
             worksheet.Column(col).Width = 18;
         }
 
-        // 统计列宽
-        worksheet.Column(1).Width = 25;
+        // 特效提示词参考列加宽
+        var effectPromptCol = columnOrder.IndexOf("EffectPrompt") + 1;
+        if (effectPromptCol > 0)
+        {
+            worksheet.Column(effectPromptCol).Width = 45;
+        }
 
         Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
         package.SaveAs(new FileInfo(outputPath));
