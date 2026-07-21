@@ -210,7 +210,7 @@
 
         <!-- Footer -->
         <Border Grid.Row="2" Background="#1E1E1E" Padding="16,6">
-            <TextBlock Text="TimeMatch v1.0.1 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
+            <TextBlock Text="TimeMatch v1.0.2 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
         </Border>
     </Grid>
 </Window>

@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using TimeMatch.Wpf.Models;
 
 namespace TimeMatch.Wpf.Services;
@@ -107,11 +106,6 @@ public static class VideoInfoService
         }
 
         return entry;
-    }
-
-    public static async Task<VideoEntry> ReadInfoAsync(string filePath)
-    {
-        return await Task.Run(() => ReadInfo(filePath));
     }
 
     private static string GetFfprobePath()

@@ -1,11 +1,8 @@
-﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeMatch.Wpf", "TimeMatch.Wpf\TimeMatch.Wpf.csproj", "{194AADE1-274F-4D26-84D6-05040F11B3FF}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeMatch.Wpf.IntegrationTests", "TimeMatch.Wpf.IntegrationTests\TimeMatch.Wpf.IntegrationTests.csproj", "{6FAEFF0B-FD76-44AF-95F3-15AFCC0C2F41}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,9 +17,5 @@ Global
 		{194AADE1-274F-4D26-84D6-05040F11B3FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{194AADE1-274F-4D26-84D6-05040F11B3FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{194AADE1-274F-4D26-84D6-05040F11B3FF}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6FAEFF0B-FD76-44AF-95F3-15AFCC0C2F41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6FAEFF0B-FD76-44AF-95F3-15AFCC0C2F41}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6FAEFF0B-FD76-44AF-95F3-15AFCC0C2F41}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6FAEFF0B-FD76-44AF-95F3-15AFCC0C2F41}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -8,8 +8,6 @@
         <vm:MainViewModel x:Key="MainViewModel" />
 
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-        <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
-        <conv:StringNotEmptyToBoolConverter x:Key="StringNotEmptyToBoolConverter" />
         <conv:BoolToYesNoConverter x:Key="BoolToYesNoConverter" />
         <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
         <conv:ProcessingModeDescriptionConverter x:Key="ProcessingModeDescriptionConverter" />
