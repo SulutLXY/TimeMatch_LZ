@@ -1,8 +1,10 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 using TimeMatch.Wpf.Models;
 
 namespace TimeMatch.Wpf.Services;
@@ -62,43 +64,7 @@ public static class VideoInfoService
                 return entry;
             }
 
-            // Duration from format
-            if (probe.Format?.Duration is double formatDuration && formatDuration > 0)
-            {
-                entry.DurationSeconds = formatDuration;
-            }
-            else if (probe.Streams?.FirstOrDefault(s => s.Duration > 0)?.Duration is double streamDuration)
-            {
-                entry.DurationSeconds = streamDuration;
-            }
-
-            if (entry.DurationSeconds.HasValue)
-            {
-                entry.FormattedDuration = FormatDuration(entry.DurationSeconds.Value);
-            }
-            else
-            {
-                entry.ReadStatus = "无法获取时长";
-            }
-
-            // Resolution from first video stream
-            var videoStream = probe.Streams?.FirstOrDefault(s => s.CodecType == "video");
-            if (videoStream != null)
-            {
-                entry.Width = videoStream.Width;
-                entry.Height = videoStream.Height;
-                if (entry.Width > 0 && entry.Height > 0)
-                {
-                    entry.Resolution = $"{entry.Width}x{entry.Height}";
-                }
-            }
-
-            if (string.IsNullOrEmpty(entry.Resolution))
-            {
-                entry.ReadStatus = string.IsNullOrEmpty(entry.ReadStatus)
-                    ? "无法获取分辨率"
-                    : entry.ReadStatus;
-            }
+            ApplyProbeInfo(entry, probe);
         }
         catch (Exception ex)
         {
@@ -106,6 +72,58 @@ public static class VideoInfoService
         }
 
         return entry;
+    }
+
+    public static Task<VideoEntry> ReadInfoAsync(string filePath)
+    {
+        return Task.Run(() => ReadInfo(filePath));
+    }
+
+    public static async Task<(int Width, int Height, double Duration)> GetDimensionsAndDurationAsync(string filePath)
+    {
+        var entry = await ReadInfoAsync(filePath);
+        return (entry.Width ?? 0, entry.Height ?? 0, entry.DurationSeconds ?? 0);
+    }
+
+    private static void ApplyProbeInfo(VideoEntry entry, FfprobeOutput probe)
+    {
+        // Duration from format
+        if (probe.Format?.Duration is double formatDuration && formatDuration > 0)
+        {
+            entry.DurationSeconds = formatDuration;
+        }
+        else if (probe.Streams?.FirstOrDefault(s => s.Duration > 0)?.Duration is double streamDuration)
+        {
+            entry.DurationSeconds = streamDuration;
+        }
+
+        if (entry.DurationSeconds.HasValue)
+        {
+            entry.FormattedDuration = FormatDuration(entry.DurationSeconds.Value);
+        }
+        else
+        {
+            entry.ReadStatus = "无法获取时长";
+        }
+
+        // Resolution from first video stream
+        var videoStream = probe.Streams?.FirstOrDefault(s => s.CodecType == "video");
+        if (videoStream != null)
+        {
+            entry.Width = videoStream.Width;
+            entry.Height = videoStream.Height;
+            if (entry.Width > 0 && entry.Height > 0)
+            {
+                entry.Resolution = $"{entry.Width}x{entry.Height}";
+            }
+        }
+
+        if (string.IsNullOrEmpty(entry.Resolution))
+        {
+            entry.ReadStatus = string.IsNullOrEmpty(entry.ReadStatus)
+                ? "无法获取分辨率"
+                : entry.ReadStatus;
+        }
     }
 
     private static string GetFfprobePath()

@@ -6,10 +6,14 @@
         xmlns:vm="clr-namespace:TimeMatch.Wpf.ViewModels"
         xmlns:models="clr-namespace:TimeMatch.Wpf.Models"
         xmlns:conv="clr-namespace:TimeMatch.Wpf.Converters"
+        xmlns:local="clr-namespace:TimeMatch.Wpf"
         mc:Ignorable="d"
         Title="TimeMatch - 视频时长核对与分类工具" Height="800" Width="1200"
         MinHeight="600" MinWidth="900"
         DataContext="{StaticResource MainViewModel}">
+    <Window.Resources>
+        <vm:VideoOutputViewModel x:Key="VideoOutputViewModel" />
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -26,187 +30,195 @@
         </Border>
 
         <!-- Main Content -->
-        <Grid Grid.Row="1" Margin="16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <TabControl Grid.Row="1" Margin="8">
+            <TabItem Header="时长核对与分类">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-            <!-- Left Panel: Settings -->
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <!-- Source Folder -->
-                    <Border Style="{StaticResource SectionBorderStyle}">
+                    <!-- Left Panel: Settings -->
+                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <TextBlock Text="源文件夹" Style="{StaticResource HeaderTextStyle}" />
-                            <Border Style="{StaticResource DropZoneBorderStyle}" AllowDrop="True"
-                                    Drop="SourceFolder_Drop">
-                                <StackPanel HorizontalAlignment="Center">
-                                    <TextBlock Text="&#x1F4C1;" FontSize="32" HorizontalAlignment="Center" />
-                                    <TextBlock Text="拖拽文件夹到此处" HorizontalAlignment="Center" Margin="0,8" />
-                                    <TextBlock Text="或点击浏览" HorizontalAlignment="Center" Foreground="#666666" />
-                                    <TextBlock Text="{Binding SourceFolder}" TextTrimming="CharacterEllipsis"
-                                             MaxWidth="280" Margin="0,8,0,0" ToolTip="{Binding SourceFolder}" />
+                            <!-- Source Folder -->
+                            <Border Style="{StaticResource SectionBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="源文件夹" Style="{StaticResource HeaderTextStyle}" />
+                                    <Border Style="{StaticResource DropZoneBorderStyle}" AllowDrop="True"
+                                            Drop="SourceFolder_Drop">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="&#x1F4C1;" FontSize="32" HorizontalAlignment="Center" />
+                                            <TextBlock Text="拖拽文件夹到此处" HorizontalAlignment="Center" Margin="0,8" />
+                                            <TextBlock Text="或点击浏览" HorizontalAlignment="Center" Foreground="#666666" />
+                                            <TextBlock Text="{Binding SourceFolder}" TextTrimming="CharacterEllipsis"
+                                                     MaxWidth="280" Margin="0,8,0,0" ToolTip="{Binding SourceFolder}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Button Content="浏览..." Command="{Binding BrowseSourceCommand}" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Border>
-                            <Button Content="浏览..." Command="{Binding BrowseSourceCommand}" Margin="0,8,0,0" />
+
+                            <!-- Table File -->
+                            <Border Style="{StaticResource SectionBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="分镜表" Style="{StaticResource HeaderTextStyle}" />
+                                    <TextBox Text="{Binding TableFile, UpdateSourceTrigger=PropertyChanged}"
+                                             IsReadOnly="True" Padding="8" Margin="0,0,0,8"
+                                             ToolTip="{Binding TableFile}" />
+                                    <Button Content="浏览..." Command="{Binding BrowseTableCommand}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- L2 Category Library -->
+                            <Border Style="{StaticResource SectionBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="L2 分类库" Style="{StaticResource HeaderTextStyle}" />
+                                    <Button Content="打开配置库" Command="{Binding OpenConfigLibraryCommand}" Padding="8" Margin="0,0,0,4" />
+                                    <TextBlock Text="配置 L1 规则与 L2 类型，AI 分类时会参考 L2 库" FontSize="11" Foreground="#666666" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Output Folder -->
+                            <Border Style="{StaticResource SectionBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="输出文件夹" Style="{StaticResource HeaderTextStyle}" />
+                                    <TextBox Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"
+                                             IsReadOnly="True" Padding="8" Margin="0,0,0,8" />
+                                    <Button Content="浏览..." Command="{Binding BrowseOutputCommand}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- API Key -->
+                            <Border Style="{StaticResource SectionBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="DeepSeek API Key" Style="{StaticResource HeaderTextStyle}" />
+                                    <TextBox Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                             Padding="8" Margin="0,0,0,8" FontFamily="Consolas" />
+                                    <TextBlock Text="表格分类与视频+表格模式需要填写" FontSize="11" Foreground="#666666" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Work Mode -->
+                            <Border Style="{StaticResource SectionBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="工作模式" Style="{StaticResource HeaderTextStyle}" />
+                                    <ComboBox SelectedItem="{Binding SelectedMode}" Margin="0,0,0,8">
+                                        <ComboBox.ItemsSource>
+                                            <x:Array Type="models:ProcessingMode">
+                                                <models:ProcessingMode>VideoOnly</models:ProcessingMode>
+                                                <models:ProcessingMode>TableOnly</models:ProcessingMode>
+                                                <models:ProcessingMode>VideoAndTable</models:ProcessingMode>
+                                            </x:Array>
+                                        </ComboBox.ItemsSource>
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Converter={StaticResource ProcessingModeDescriptionConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Text="仅扫描视频，输出时长/分辨率/路径"
+                                               FontSize="11" Foreground="#666666"
+                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoOnly}" />
+                                    <TextBlock Text="读取表格，对修改要求进行 AI 分类"
+                                               FontSize="11" Foreground="#666666"
+                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=TableOnly}" />
+                                    <TextBlock Text="视频与表格对照，匹配/新增/缺失并分类"
+                                               FontSize="11" Foreground="#666666"
+                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoAndTable}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Action Buttons -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8">
+                                <Button Content="开始处理" Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding StartProcessingCommand}" />
+                                <Button Content="取消" Style="{StaticResource DangerButtonStyle}"
+                                        Command="{Binding CancelProcessingCommand}" IsEnabled="{Binding IsProcessing}" />
+                                <Button Content="打开输出文件夹" Command="{Binding OpenOutputFolderCommand}" />
+                            </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ScrollViewer>
 
-                    <!-- Table File -->
-                    <Border Style="{StaticResource SectionBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="分镜表" Style="{StaticResource HeaderTextStyle}" />
-                            <TextBox Text="{Binding TableFile, UpdateSourceTrigger=PropertyChanged}"
-                                     IsReadOnly="True" Padding="8" Margin="0,0,0,8"
-                                     ToolTip="{Binding TableFile}" />
-                            <Button Content="浏览..." Command="{Binding BrowseTableCommand}" />
-                        </StackPanel>
-                    </Border>
+                    <!-- Right Panel: Results & Progress -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="120" />
+                        </Grid.RowDefinitions>
 
-                    <!-- L2 Category Library -->
-                    <Border Style="{StaticResource SectionBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="L2 分类库" Style="{StaticResource HeaderTextStyle}" />
-                            <Button Content="打开配置库" Command="{Binding OpenConfigLibraryCommand}" Padding="8" Margin="0,0,0,4" />
-                            <TextBlock Text="配置 L1 规则与 L2 类型，AI 分类时会参考 L2 库" FontSize="11" Foreground="#666666" />
-                        </StackPanel>
-                    </Border>
+                        <!-- Progress -->
+                        <Border Grid.Row="0" Style="{StaticResource SectionBorderStyle}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="{Binding StatusMessage}" FontWeight="Bold" Margin="0,0,0,6" />
 
-                    <!-- Output Folder -->
-                    <Border Style="{StaticResource SectionBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="输出文件夹" Style="{StaticResource HeaderTextStyle}" />
-                            <TextBox Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"
-                                     IsReadOnly="True" Padding="8" Margin="0,0,0,8" />
-                            <Button Content="浏览..." Command="{Binding BrowseOutputCommand}" />
-                        </StackPanel>
-                    </Border>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding CurrentStage}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding StageProgress, StringFormat='{}{0:F1}%'}" />
+                                </Grid>
+                                <ProgressBar Value="{Binding StageProgress}" Maximum="100" Height="18" Margin="0,4,0,8" />
 
-                    <!-- API Key -->
-                    <Border Style="{StaticResource SectionBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="DeepSeek API Key" Style="{StaticResource HeaderTextStyle}" />
-                            <TextBox Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
-                                     Padding="8" Margin="0,0,0,8" FontFamily="Consolas" />
-                            <TextBlock Text="表格分类与视频+表格模式需要填写" FontSize="11" Foreground="#666666" />
-                        </StackPanel>
-                    </Border>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="总进度" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding TotalProgress, StringFormat='{}{0:F1}%'}" />
+                                </Grid>
+                                <ProgressBar Value="{Binding TotalProgress}" Maximum="100" Height="14" />
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Work Mode -->
-                    <Border Style="{StaticResource SectionBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="工作模式" Style="{StaticResource HeaderTextStyle}" />
-                            <ComboBox SelectedItem="{Binding SelectedMode}" Margin="0,0,0,8">
-                                <ComboBox.ItemsSource>
-                                    <x:Array Type="models:ProcessingMode">
-                                        <models:ProcessingMode>VideoOnly</models:ProcessingMode>
-                                        <models:ProcessingMode>TableOnly</models:ProcessingMode>
-                                        <models:ProcessingMode>VideoAndTable</models:ProcessingMode>
-                                    </x:Array>
-                                </ComboBox.ItemsSource>
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Converter={StaticResource ProcessingModeDescriptionConverter}}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="仅扫描视频，输出时长/分辨率/路径"
-                                       FontSize="11" Foreground="#666666"
-                                       Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoOnly}" />
-                            <TextBlock Text="读取表格，对修改要求进行 AI 分类"
-                                       FontSize="11" Foreground="#666666"
-                                       Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=TableOnly}" />
-                            <TextBlock Text="视频与表格对照，匹配/新增/缺失并分类"
-                                       FontSize="11" Foreground="#666666"
-                                       Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoAndTable}" />
-                        </StackPanel>
-                    </Border>
+                        <!-- Result Count -->
+                        <TextBlock Grid.Row="1" Text="{Binding Results.Count, StringFormat='结果数量: {0}'}"
+                                   Margin="0,0,0,8" FontSize="12" Foreground="#666666" />
 
-                    <!-- Action Buttons -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8">
-                        <Button Content="开始处理" Style="{StaticResource PrimaryButtonStyle}"
-                                Command="{Binding StartProcessingCommand}" />
-                        <Button Content="取消" Style="{StaticResource DangerButtonStyle}"
-                                Command="{Binding CancelProcessingCommand}" IsEnabled="{Binding IsProcessing}" />
-                        <Button Content="打开输出文件夹" Command="{Binding OpenOutputFolderCommand}" />
-                    </StackPanel>
-                </StackPanel>
-            </ScrollViewer>
+                        <!-- Results DataGrid -->
+                        <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}">
+                            <DataGrid ItemsSource="{Binding Results}" AutoGenerateColumns="False"
+                                      IsReadOnly="True" CanUserSortColumns="True" CanUserReorderColumns="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="文件名" Binding="{Binding FileName}" Width="160" />
+                                    <DataGridTextColumn Header="需求分类" Binding="{Binding Category}" Width="120" />
+                                    <DataGridTextColumn Header="层级" Binding="{Binding CategoryLevel}" Width="60" />
+                                    <DataGridTextColumn Header="修改要求" Binding="{Binding RequirementText}" Width="200" />
+                                    <DataGridTextColumn Header="原始时长" Binding="{Binding FormattedDuration}" Width="80" />
+                                    <DataGridTextColumn Header="时长校验" Binding="{Binding DurationCheck}" Width="80" />
+                                    <DataGridTextColumn Header="低于2秒" Binding="{Binding Below2Seconds, Converter={StaticResource BoolToYesNoConverter}}" Width="70" />
+                                    <DataGridTextColumn Header="低于4秒" Binding="{Binding Below4Seconds, Converter={StaticResource BoolToYesNoConverter}}" Width="70" />
+                                    <DataGridTextColumn Header="分辨率" Binding="{Binding Resolution}" Width="90" />
+                                    <DataGridTextColumn Header="相对路径" Binding="{Binding RelativePath}" Width="200" />
+                                    <DataGridTextColumn Header="读取状态" Binding="{Binding ReadStatus}" Width="120" />
+                                    <DataGridTextColumn Header="来源" Binding="{Binding SourceTag}" Width="80" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
 
-            <!-- Right Panel: Results & Progress -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="120" />
-                </Grid.RowDefinitions>
+                        <!-- Log Panel -->
+                        <Border Grid.Row="3" Style="{StaticResource SectionBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="处理日志" FontWeight="Bold" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         FontFamily="Consolas" FontSize="11" Background="#F5F5F5" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
 
-                <!-- Progress -->
-                <Border Grid.Row="0" Style="{StaticResource SectionBorderStyle}" Margin="0,0,0,8">
-                    <StackPanel>
-                        <TextBlock Text="{Binding StatusMessage}" FontWeight="Bold" Margin="0,0,0,6" />
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding CurrentStage}" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="{Binding StageProgress, StringFormat='{}{0:F1}%'}" />
-                        </Grid>
-                        <ProgressBar Value="{Binding StageProgress}" Maximum="100" Height="18" Margin="0,4,0,8" />
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="总进度" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="{Binding TotalProgress, StringFormat='{}{0:F1}%'}" />
-                        </Grid>
-                        <ProgressBar Value="{Binding TotalProgress}" Maximum="100" Height="14" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Result Count -->
-                <TextBlock Grid.Row="1" Text="{Binding Results.Count, StringFormat='结果数量: {0}'}"
-                           Margin="0,0,0,8" FontSize="12" Foreground="#666666" />
-
-                <!-- Results DataGrid -->
-                <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}">
-                    <DataGrid ItemsSource="{Binding Results}" AutoGenerateColumns="False"
-                              IsReadOnly="True" CanUserSortColumns="True" CanUserReorderColumns="True">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="文件名" Binding="{Binding FileName}" Width="160" />
-                            <DataGridTextColumn Header="需求分类" Binding="{Binding Category}" Width="120" />
-                            <DataGridTextColumn Header="层级" Binding="{Binding CategoryLevel}" Width="60" />
-                            <DataGridTextColumn Header="修改要求" Binding="{Binding RequirementText}" Width="200" />
-                            <DataGridTextColumn Header="原始时长" Binding="{Binding FormattedDuration}" Width="80" />
-                            <DataGridTextColumn Header="时长校验" Binding="{Binding DurationCheck}" Width="80" />
-                            <DataGridTextColumn Header="低于2秒" Binding="{Binding Below2Seconds, Converter={StaticResource BoolToYesNoConverter}}" Width="70" />
-                            <DataGridTextColumn Header="低于4秒" Binding="{Binding Below4Seconds, Converter={StaticResource BoolToYesNoConverter}}" Width="70" />
-                            <DataGridTextColumn Header="分辨率" Binding="{Binding Resolution}" Width="90" />
-                            <DataGridTextColumn Header="相对路径" Binding="{Binding RelativePath}" Width="200" />
-                            <DataGridTextColumn Header="读取状态" Binding="{Binding ReadStatus}" Width="120" />
-                            <DataGridTextColumn Header="来源" Binding="{Binding SourceTag}" Width="80" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Border>
-
-                <!-- Log Panel -->
-                <Border Grid.Row="3" Style="{StaticResource SectionBorderStyle}">
-                    <StackPanel>
-                        <TextBlock Text="处理日志" FontWeight="Bold" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True"
-                                 VerticalScrollBarVisibility="Auto"
-                                 FontFamily="Consolas" FontSize="11" Background="#F5F5F5" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Grid>
+            <TabItem Header="视频输出处理">
+                <local:VideoOutputView DataContext="{StaticResource VideoOutputViewModel}" />
+            </TabItem>
+        </TabControl>
 
         <!-- Footer -->
         <Border Grid.Row="2" Background="#1E1E1E" Padding="16,6">

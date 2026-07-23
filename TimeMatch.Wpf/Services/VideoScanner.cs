@@ -15,14 +15,19 @@ public static class VideoScanner
         ".mts", ".divx", ".xvid", ".rm", ".rmvb", ".asf", ".dv", ".qt"
     };
 
-    public static List<VideoEntry> Scan(string folderPath, IProgress<double>? progress = null)
+    public static List<VideoEntry> Scan(string folderPath, string[]? extensions = null, IProgress<double>? progress = null)
     {
         var results = new List<VideoEntry>();
         if (!Directory.Exists(folderPath))
             return results;
 
+        var targetExtensions = extensions?.Select(e => e.StartsWith(".") ? e : $".{e}")
+                                         .Select(e => e.ToLowerInvariant())
+                                         .ToHashSet(StringComparer.OrdinalIgnoreCase)
+            ?? VideoExtensions;
+
         var files = Directory.EnumerateFiles(folderPath, "*.*", SearchOption.AllDirectories)
-            .Where(f => VideoExtensions.Contains(Path.GetExtension(f)))
+            .Where(f => targetExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
             .OrderBy(f => f)
             .ToList();
 
@@ -34,11 +39,18 @@ public static class VideoScanner
             {
                 FileName = Path.GetFileName(file),
                 FilePath = file,
-                RelativePath = relativePath
+                RelativePath = relativePath,
+                FileSize = SafeGetFileLength(file)
             });
             progress?.Report((i + 1.0) / files.Count);
         }
 
         return results;
+    }
+
+    private static long SafeGetFileLength(string path)
+    {
+        try { return new FileInfo(path).Length; }
+        catch { return 0; }
     }
 }

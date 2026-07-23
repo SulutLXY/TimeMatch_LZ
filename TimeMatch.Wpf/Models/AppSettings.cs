@@ -2,9 +2,17 @@ namespace TimeMatch.Wpf.Models;
 
 public class AppSettings
 {
+    // TimeMatch 核心配置
     public string SourceFolderPath { get; set; } = string.Empty;
     public string TableFilePath { get; set; } = string.Empty;
     public string OutputFolderPath { get; set; } = string.Empty;
     public string DeepSeekApiKey { get; set; } = string.Empty;
     public ProcessingMode LastMode { get; set; } = ProcessingMode.VideoAndTable;
+
+    // VideoOut 配置
+    public string VideoOutputSourcePath { get; set; } = string.Empty;
+    public string VideoOutputOutputPath { get; set; } = string.Empty;
+    public string LastWatermarkPath { get; set; } = string.Empty;
+    public WatermarkConfig WatermarkConfig { get; set; } = new();
+    public ProcessingOptions VideoOutputOptions { get; set; } = new();
 }
