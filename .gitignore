@@ -11,7 +11,7 @@ obj/
 
 ## Build outputs
 publish/
-installer/TimeMatch_Setup_*.exe
+installer/
 *.exe
 *.dll
 *.pdb
