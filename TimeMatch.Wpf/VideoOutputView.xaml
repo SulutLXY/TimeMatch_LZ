@@ -122,7 +122,8 @@
                 <Border Style="{StaticResource SectionBorderStyle}"
                         Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Transcode}">
                     <StackPanel>
-                        <TextBlock Text="MOV 转 MP4 压缩" Style="{StaticResource HeaderTextStyle}" />
+                        <TextBlock Text="常见视频转 MP4 压缩" Style="{StaticResource HeaderTextStyle}" />
+                        <TextBlock Text="支持 MOV / MP4 / AVI / MKV / WMV 等常见格式" Margin="0,4" />
                         <TextBlock Text="自动识别横竖屏，统一输出 1080P" Margin="0,4" />
                         <TextBlock Text="帧率：30 fps" Margin="0,4" />
                         <TextBlock Text="视频码率：3000 kbps" Margin="0,4" />

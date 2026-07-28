@@ -90,11 +90,11 @@ public static class VideoInfoService
         // Duration from format
         if (probe.Format?.Duration is double formatDuration && formatDuration > 0)
         {
-            entry.DurationSeconds = formatDuration;
+            entry.DurationSeconds = DurationRounding.Round(formatDuration);
         }
         else if (probe.Streams?.FirstOrDefault(s => s.Duration > 0)?.Duration is double streamDuration)
         {
-            entry.DurationSeconds = streamDuration;
+            entry.DurationSeconds = DurationRounding.Round(streamDuration);
         }
 
         if (entry.DurationSeconds.HasValue)

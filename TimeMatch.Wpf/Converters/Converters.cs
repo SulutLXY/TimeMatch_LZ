@@ -83,6 +83,28 @@ public class ProcessingModeDescriptionConverter : IValueConverter
     }
 }
 
+public class PlatformDescriptionConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is Platform platform)
+        {
+            return platform switch
+            {
+                Platform.DeepSeek => "DeepSeek",
+                Platform.Yunwu => "云雾",
+                _ => platform.ToString()
+            };
+        }
+        return value?.ToString() ?? string.Empty;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}
+
 [ValueConversion(typeof(System.Collections.IEnumerable), typeof(string))]
 public class StringListJoinConverter : IValueConverter
 {

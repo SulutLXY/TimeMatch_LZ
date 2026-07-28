@@ -1,6 +1,6 @@
 ﻿; TimeMatch WPF 安装包脚本
 #define MyAppName "TimeMatch"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.6"
 #define MyAppPublisher "TimeMatch"
 #define MyAppExeName "TimeMatch.exe"
 

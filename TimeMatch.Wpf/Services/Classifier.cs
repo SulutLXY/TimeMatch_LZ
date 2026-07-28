@@ -29,6 +29,8 @@ public static class Classifier
     public static async Task ClassifyAsync(
         List<MatchResult> rows,
         string apiKey,
+        string? apiUrl = null,
+        string? model = null,
         CategoryLibrary? categoryLibrary = null,
         IProgress<double>? progress = null,
         CancellationToken cancellationToken = default)
@@ -107,7 +109,7 @@ public static class Classifier
         }
 
         // AI 批量分类（L2 / L3）
-        var client = new DeepSeekClient(apiKey, categoryLibrary);
+        var client = new DeepSeekClient(apiKey, categoryLibrary, apiUrl, model);
         var batchResults = await client.ClassifyBatchAsync(relatedItems, progress, cancellationToken);
 
         // 同义词标准化

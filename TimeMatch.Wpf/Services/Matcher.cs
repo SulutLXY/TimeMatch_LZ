@@ -102,7 +102,8 @@ public static class Matcher
                 Background = row.Background,
                 Note = row.Note,
                 Owner = row.Owner,
-                Progress = row.Progress
+                Progress = row.Progress,
+                DifficultyLevel = row.DifficultyLevel
             };
 
             // 尝试按路径读取视频
@@ -177,7 +178,8 @@ public static class Matcher
             Background = tableRow.Background,
             Note = tableRow.Note,
             Owner = tableRow.Owner,
-            Progress = tableRow.Progress
+            Progress = tableRow.Progress,
+            DifficultyLevel = tableRow.DifficultyLevel
         };
 
         AddDurationMarkers(result);
@@ -217,7 +219,8 @@ public static class Matcher
             Background = tableRow.Background,
             Note = tableRow.Note,
             Owner = tableRow.Owner,
-            Progress = tableRow.Progress
+            Progress = tableRow.Progress,
+            DifficultyLevel = tableRow.DifficultyLevel
         };
         AddDurationMarkers(result);
         AddExtraColumns(result, tableRow.RawData, mapper);
@@ -228,13 +231,18 @@ public static class Matcher
     {
         if (result.ActualDuration.HasValue)
         {
-            result.Below2Seconds = result.ActualDuration.Value < 2.0;
-            result.Below4Seconds = result.ActualDuration.Value < 4.0;
+            var rounded = DurationRounding.Round(result.ActualDuration.Value);
+            result.ActualDuration = rounded;
+            result.FormattedDuration = FormatDuration(rounded);
+            result.Below2Seconds = rounded < 2.0;
+            result.Below4Seconds = rounded < 4.0;
+            result.CorrectedDuration = rounded <= 4.0 ? 4.0 : rounded;
         }
         else
         {
             result.Below2Seconds = false;
             result.Below4Seconds = false;
+            result.CorrectedDuration = null;
         }
     }
 

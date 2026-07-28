@@ -7,6 +7,7 @@ public class AppSettings
     public string TableFilePath { get; set; } = string.Empty;
     public string OutputFolderPath { get; set; } = string.Empty;
     public string DeepSeekApiKey { get; set; } = string.Empty;
+    public Platform Platform { get; set; } = Platform.DeepSeek;
     public ProcessingMode LastMode { get; set; } = ProcessingMode.VideoAndTable;
 
     // VideoOut 配置

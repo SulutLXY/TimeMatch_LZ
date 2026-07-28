@@ -9,6 +9,7 @@ public class MatchResult
     public string CategoryLevel { get; set; } = string.Empty;
     public double Confidence { get; set; }
     public string ClassificationReason { get; set; } = string.Empty;
+    public string DifficultyLevel { get; set; } = string.Empty;
     public string EffectPrompt { get; set; } = string.Empty;
     public string Priority { get; set; } = string.Empty;
     public string Background { get; set; } = string.Empty;
@@ -17,6 +18,7 @@ public class MatchResult
     public string Progress { get; set; } = string.Empty;
     public double? ActualDuration { get; set; }
     public string FormattedDuration { get; set; } = string.Empty;
+    public double? CorrectedDuration { get; set; }
     public double? TableDuration { get; set; }
     public string DurationCheck { get; set; } = string.Empty;
     public string SourceTag { get; set; } = string.Empty;

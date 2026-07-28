@@ -93,10 +93,25 @@
                             <!-- API Key -->
                             <Border Style="{StaticResource SectionBorderStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="DeepSeek API Key" Style="{StaticResource HeaderTextStyle}" />
+                                    <TextBlock Text="AI API 配置" Style="{StaticResource HeaderTextStyle}" />
+                                    <TextBlock Text="API 平台" FontSize="12" Margin="0,0,0,4" />
+                                    <ComboBox SelectedItem="{Binding SelectedPlatform}" Margin="0,0,0,8">
+                                        <ComboBox.ItemsSource>
+                                            <x:Array Type="models:Platform">
+                                                <models:Platform>DeepSeek</models:Platform>
+                                                <models:Platform>Yunwu</models:Platform>
+                                            </x:Array>
+                                        </ComboBox.ItemsSource>
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Converter={StaticResource PlatformDescriptionConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Text="API Key" FontSize="12" Margin="0,0,0,4" />
                                     <TextBox Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
                                              Padding="8" Margin="0,0,0,8" FontFamily="Consolas" />
-                                    <TextBlock Text="表格分类与视频+表格模式需要填写" FontSize="11" Foreground="#666666" />
+                                    <TextBlock Text="视频+表格模式下用于 AI 分类，留空则仅使用程序规则" FontSize="11" Foreground="#666666" />
                                 </StackPanel>
                             </Border>
 
@@ -121,7 +136,7 @@
                                     <TextBlock Text="仅扫描视频，输出时长/分辨率/路径"
                                                FontSize="11" Foreground="#666666"
                                                Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoOnly}" />
-                                    <TextBlock Text="读取表格，对修改要求进行 AI 分类"
+                                    <TextBlock Text="读取表格，对修改要求进行程序规则分类"
                                                FontSize="11" Foreground="#666666"
                                                Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=TableOnly}" />
                                     <TextBlock Text="视频与表格对照，匹配/新增/缺失并分类"
@@ -188,9 +203,11 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="文件名" Binding="{Binding FileName}" Width="160" />
                                     <DataGridTextColumn Header="需求分类" Binding="{Binding Category}" Width="120" />
+                                    <DataGridTextColumn Header="难度等级" Binding="{Binding DifficultyLevel}" Width="80" />
                                     <DataGridTextColumn Header="层级" Binding="{Binding CategoryLevel}" Width="60" />
                                     <DataGridTextColumn Header="修改要求" Binding="{Binding RequirementText}" Width="200" />
                                     <DataGridTextColumn Header="原始时长" Binding="{Binding FormattedDuration}" Width="80" />
+                                    <DataGridTextColumn Header="修正时长" Binding="{Binding CorrectedDuration}" Width="80" />
                                     <DataGridTextColumn Header="时长校验" Binding="{Binding DurationCheck}" Width="80" />
                                     <DataGridTextColumn Header="低于2秒" Binding="{Binding Below2Seconds, Converter={StaticResource BoolToYesNoConverter}}" Width="70" />
                                     <DataGridTextColumn Header="低于4秒" Binding="{Binding Below4Seconds, Converter={StaticResource BoolToYesNoConverter}}" Width="70" />
@@ -222,7 +239,7 @@
 
         <!-- Footer -->
         <Border Grid.Row="2" Background="#1E1E1E" Padding="16,6">
-            <TextBlock Text="TimeMatch v1.0.2 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
+            <TextBlock Text="TimeMatch v1.0.6 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
         </Border>
     </Grid>
 </Window>

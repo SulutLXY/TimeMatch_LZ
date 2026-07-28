@@ -237,7 +237,7 @@ public partial class VideoOutputViewModel : ObservableObject
             VideoFiles.Clear();
             var mode = ProcessingOptions.Mode;
             var extensions = mode == VideoOutputMode.Transcode
-                ? new[] { ".mov" }
+                ? new[] { ".mov", ".mp4", ".avi", ".mkv", ".wmv", ".flv", ".webm", ".m4v", ".mpg", ".mpeg", ".ts", ".m2ts", ".vob", ".ogv", ".3gp", ".f4v", ".mts", ".divx", ".xvid", ".rm", ".rmvb", ".asf", ".dv", ".qt" }
                 : null;
             var entries = VideoScanner.Scan(SourcePath, extensions);
 

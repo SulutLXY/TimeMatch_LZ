@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:TimeMatch.Wpf.ViewModels"
              xmlns:conv="clr-namespace:TimeMatch.Wpf.Converters"
-             StartupUri="MainWindow.xaml">
+>
     <Application.Resources>
         <vm:MainViewModel x:Key="MainViewModel" />
 
@@ -12,6 +12,7 @@
         <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
         <conv:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
         <conv:ProcessingModeDescriptionConverter x:Key="ProcessingModeDescriptionConverter" />
+        <conv:PlatformDescriptionConverter x:Key="PlatformDescriptionConverter" />
         <conv:StringListJoinConverter x:Key="StringListJoinConverter" />
 
         <Style x:Key="HeaderTextStyle" TargetType="TextBlock">

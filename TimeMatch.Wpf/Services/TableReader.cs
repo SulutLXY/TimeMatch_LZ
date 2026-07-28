@@ -33,7 +33,8 @@ public static class TableReader
         ["background"] = new[] { "背景处理", "背景", "背景要求" },
         ["note"] = new[] { "备注", "说明", "注释", "附注" },
         ["owner"] = new[] { "负责人", "责任人", "执行人" },
-        ["progress"] = new[] { "当前进度", "进度", "完成进度" }
+        ["progress"] = new[] { "当前进度", "进度", "完成进度" },
+        ["difficulty"] = new[] { "难度等级", "难度", "特效难度", "制作难度" }
     };
 
     public static (List<TableRow> Rows, ColumnMapper Mapper) Read(string filePath)
@@ -177,7 +178,8 @@ public static class TableReader
             Background = mapper.GetValue(rowData, "background") ?? string.Empty,
             Note = mapper.GetValue(rowData, "note") ?? string.Empty,
             Owner = mapper.GetValue(rowData, "owner") ?? string.Empty,
-            Progress = mapper.GetValue(rowData, "progress") ?? string.Empty
+            Progress = mapper.GetValue(rowData, "progress") ?? string.Empty,
+            DifficultyLevel = NormalizeDifficulty(mapper.GetValue(rowData, "difficulty") ?? string.Empty)
         };
 
         row.RequirementText = MergeRequirementText(rowData, mapper);
@@ -207,6 +209,40 @@ public static class TableReader
         return string.Join("\n", parts);
     }
 
+    private static string NormalizeDifficulty(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var text = value.Trim().ToUpperInvariant();
+        var chineseDigits = new Dictionary<char, int>
+        {
+            ['一'] = 1, ['二'] = 2, ['三'] = 3, ['四'] = 4, ['五'] = 5
+        };
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (i + 1 < text.Length && text[i] == 'L' && char.IsDigit(text[i + 1]))
+            {
+                var digit = text[i + 1] - '0';
+                if (digit >= 1 && digit <= 5)
+                    return $"L{digit}";
+            }
+            if (char.IsDigit(text[i]))
+            {
+                var digit = text[i] - '0';
+                if (digit >= 1 && digit <= 5)
+                    return $"L{digit}";
+            }
+            if (chineseDigits.TryGetValue(text[i], out var cnDigit))
+            {
+                return $"L{cnDigit}";
+            }
+        }
+
+        return string.Empty;
+    }
+
     public static double? ParseDuration(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -220,7 +256,7 @@ public static class TableReader
                 .Replace(" ", "");
 
             if (double.TryParse(text, out var result))
-                return result;
+                return DurationRounding.Round(result);
         }
         catch { }
 

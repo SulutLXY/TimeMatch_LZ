@@ -14,4 +14,5 @@ public class TableRow
     public string Note { get; set; } = string.Empty;
     public string Owner { get; set; } = string.Empty;
     public string Progress { get; set; } = string.Empty;
+    public string DifficultyLevel { get; set; } = string.Empty;
 }

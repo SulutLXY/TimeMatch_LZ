@@ -18,7 +18,9 @@ public static class OutputWriter
         ["Category"] = "需求分类",
         ["EffectPrompt"] = "特效提示词参考",
         ["ClassificationReason"] = "特效描述",
+        ["DifficultyLevel"] = "难度等级",
         ["ActualDuration"] = "原始时长",
+        ["CorrectedDuration"] = "修正时长",
         ["RelativePath"] = "相对路径",
         ["Background"] = "背景处理",
         ["Note"] = "备注",
@@ -32,7 +34,7 @@ public static class OutputWriter
 
     private static readonly List<string> PriorityColumns = new()
     {
-        "文件名", "优先级", "修改要求", "需求分类", "特效提示词参考", "特效描述", "原始时长",
+        "文件名", "优先级", "修改要求", "需求分类", "难度等级", "特效提示词参考", "特效描述", "原始时长", "修正时长",
         "相对路径", "背景处理", "备注", "负责人", "当前进度",
         "低于4秒标记", "低于2秒标记", "时长校验", "来源标记"
     };
@@ -123,6 +125,7 @@ public static class OutputWriter
         worksheet.Cells[statRow, 1].Style.Font.Bold = true;
 
         var totalDuration = rows.Sum(r => r.ActualDuration ?? 0);
+        var correctedDuration = rows.Sum(r => r.CorrectedDuration ?? 0);
         var below4Count = rows.Count(r => r.Below4Seconds);
         var below2Count = rows.Count(r => r.Below2Seconds);
         var below2TotalDuration = rows.Where(r => r.Below2Seconds).Sum(r => r.ActualDuration ?? 0);
@@ -133,14 +136,39 @@ public static class OutputWriter
         worksheet.Cells[statRow + 2, 1].Value = "所有视频总时长(秒):";
         worksheet.Cells[statRow + 2, 2].Value = Math.Round(totalDuration, 2);
 
-        worksheet.Cells[statRow + 3, 1].Value = "低于4秒视频数量:";
-        worksheet.Cells[statRow + 3, 2].Value = below4Count;
+        worksheet.Cells[statRow + 3, 1].Value = "修正总时长(秒):";
+        worksheet.Cells[statRow + 3, 2].Value = Math.Round(correctedDuration, 2);
 
-        worksheet.Cells[statRow + 4, 1].Value = "低于2秒视频数量:";
-        worksheet.Cells[statRow + 4, 2].Value = below2Count;
+        worksheet.Cells[statRow + 4, 1].Value = "低于4秒视频数量:";
+        worksheet.Cells[statRow + 4, 2].Value = below4Count;
 
-        worksheet.Cells[statRow + 5, 1].Value = "低于2秒视频总时长(秒):";
-        worksheet.Cells[statRow + 5, 2].Value = Math.Round(below2TotalDuration, 2);
+        worksheet.Cells[statRow + 5, 1].Value = "低于2秒视频数量:";
+        worksheet.Cells[statRow + 5, 2].Value = below2Count;
+
+        worksheet.Cells[statRow + 6, 1].Value = "低于2秒视频总时长(秒):";
+        worksheet.Cells[statRow + 6, 2].Value = Math.Round(below2TotalDuration, 2);
+
+        // 难度统计
+        var difficultyStatRow = statRow + 8;
+        worksheet.Cells[difficultyStatRow, 1].Value = "=== 难度统计 ===";
+        worksheet.Cells[difficultyStatRow, 1].Style.Font.Bold = true;
+
+        var difficultyOffset = 1;
+        foreach (var level in new[] { "L1", "L2", "L3", "L4", "L5" })
+        {
+            var levelRows = rows.Where(r => r.DifficultyLevel == level).ToList();
+            var levelActualDuration = levelRows.Sum(r => r.ActualDuration ?? 0);
+            var levelCorrectedDuration = levelRows.Sum(r => r.CorrectedDuration ?? 0);
+
+            worksheet.Cells[difficultyStatRow + difficultyOffset, 1].Value = $"{level} 数量:";
+            worksheet.Cells[difficultyStatRow + difficultyOffset, 2].Value = levelRows.Count;
+            worksheet.Cells[difficultyStatRow + difficultyOffset + 1, 1].Value = $"{level} 实际总时长(秒):";
+            worksheet.Cells[difficultyStatRow + difficultyOffset + 1, 2].Value = Math.Round(levelActualDuration, 2);
+            worksheet.Cells[difficultyStatRow + difficultyOffset + 2, 1].Value = $"{level} 修正总时长(秒):";
+            worksheet.Cells[difficultyStatRow + difficultyOffset + 2, 2].Value = Math.Round(levelCorrectedDuration, 2);
+
+            difficultyOffset += 3;
+        }
 
         // 列宽
         worksheet.Column(1).Width = 35;
@@ -207,7 +235,9 @@ public static class OutputWriter
             "Category" => row.Category,
             "EffectPrompt" => row.EffectPrompt,
             "ClassificationReason" => row.ClassificationReason,
+            "DifficultyLevel" => row.DifficultyLevel,
             "ActualDuration" => row.ActualDuration,
+            "CorrectedDuration" => row.CorrectedDuration,
             "RelativePath" => row.RelativePath,
             "Background" => row.Background,
             "Note" => row.Note,

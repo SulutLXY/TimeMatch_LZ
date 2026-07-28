@@ -36,6 +36,10 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanStartProcessing))]
+    private Platform _selectedPlatform = Platform.DeepSeek;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanStartProcessing))]
     private ProcessingMode _selectedMode = ProcessingMode.VideoAndTable;
 
     [ObservableProperty]
@@ -65,7 +69,7 @@ public partial class MainViewModel : ObservableObject
     public bool CanStartProcessing => !IsProcessing && SelectedMode switch
     {
         ProcessingMode.VideoOnly => Directory.Exists(SourceFolder),
-        ProcessingMode.TableOnly => File.Exists(TableFile) && !string.IsNullOrWhiteSpace(ApiKey),
+        ProcessingMode.TableOnly => File.Exists(TableFile),
         ProcessingMode.VideoAndTable => Directory.Exists(SourceFolder) && File.Exists(TableFile),
         _ => false
     };
@@ -82,6 +86,7 @@ public partial class MainViewModel : ObservableObject
         TableFile = settings.TableFilePath;
         OutputFolder = settings.OutputFolderPath;
         ApiKey = settings.DeepSeekApiKey;
+        SelectedPlatform = settings.Platform;
         SelectedMode = settings.LastMode;
     }
 
@@ -93,16 +98,26 @@ public partial class MainViewModel : ObservableObject
             TableFilePath = TableFile,
             OutputFolderPath = OutputFolder,
             DeepSeekApiKey = ApiKey,
+            Platform = SelectedPlatform,
             LastMode = SelectedMode
         };
         ConfigManager.Save(settings);
     }
+
+    private string GetApiUrl() => SelectedPlatform switch
+    {
+        Platform.Yunwu => "https://yunwu.ai/v1/chat/completions",
+        _ => "https://api.deepseek.com/v1/chat/completions"
+    };
+
+    private string GetModel() => "deepseek-v4-flash";
 
     partial void OnSelectedModeChanged(ProcessingMode value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnSourceFolderChanged(string value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnTableFileChanged(string value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnOutputFolderChanged(string value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnApiKeyChanged(string value) => StartProcessingCommand.NotifyCanExecuteChanged();
+    partial void OnSelectedPlatformChanged(Platform value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnIsProcessingChanged(bool value) => StartProcessingCommand.NotifyCanExecuteChanged();
 
     [RelayCommand]
@@ -231,6 +246,11 @@ public partial class MainViewModel : ObservableObject
         var rows = Matcher.BuildFromVideosOnly(SourceFolder, CreateStageProgress("扫描视频", 0.80));
         CompleteStage();
         AppendLog($"找到 {rows.Count} 个视频");
+
+        foreach (var row in rows)
+            row.DifficultyLevel = "L5";
+        AppendLog("视频统计模式无需求文本，难度等级统一为 L5");
+
         return rows;
     }
 
@@ -251,22 +271,29 @@ public partial class MainViewModel : ObservableObject
             .Where(r => string.IsNullOrEmpty(r.CategoryLevel))
             .ToList();
 
-        if (needClassify.Count > 0 && !string.IsNullOrWhiteSpace(ApiKey))
+        if (needClassify.Count > 0)
         {
-            AppendLog($"开始 AI 分类（{needClassify.Count} 条）...");
+            if (string.IsNullOrWhiteSpace(ApiKey))
+                AppendLog($"未填写 API Key，仅使用程序规则分类（{needClassify.Count} 条）...");
+            else
+                AppendLog($"开始 AI 分类（{needClassify.Count} 条）...");
             var library = CategoryLibraryManager.Load();
             AppendLog($"已加载分类库：L1 {library.L1Rules.Count} 条，L2 {library.L2Categories.Count} 条");
-            Classifier.ClassifyAsync(needClassify, ApiKey, library, CreateStageProgress("AI 分类", 0.70), _cts!.Token).GetAwaiter().GetResult();
+            Classifier.ClassifyAsync(needClassify, ApiKey, GetApiUrl(), GetModel(), library, CreateStageProgress("AI 分类", 0.50), _cts!.Token).GetAwaiter().GetResult();
             CompleteStage();
-            AppendLog("AI 分类完成");
+            AppendLog("分类完成");
         }
         else
         {
-            StartStage("AI 分类", 0.70);
+            StartStage("AI 分类", 0.50);
             CompleteStage();
-            if (needClassify.Count > 0)
-                AppendLog("未填写 API Key，跳过 AI 分类");
         }
+
+        AppendLog($"开始难度分级（{rows.Count} 条）...");
+        var difficultyClassifier = new DifficultyClassifier(ApiKey, GetApiUrl(), GetModel());
+        difficultyClassifier.ClassifyAsync(rows, CreateStageProgress("难度分级", 0.20), _cts!.Token).GetAwaiter().GetResult();
+        CompleteStage();
+        AppendLog("难度分级完成");
 
         return rows;
     }
@@ -289,22 +316,29 @@ public partial class MainViewModel : ObservableObject
             .Where(r => string.IsNullOrEmpty(r.CategoryLevel) && !string.IsNullOrEmpty(r.RequirementText))
             .ToList();
 
-        if (needClassify.Count > 0 && !string.IsNullOrWhiteSpace(ApiKey))
+        if (needClassify.Count > 0)
         {
-            AppendLog($"开始 AI 分类（{needClassify.Count} 条）...");
+            if (string.IsNullOrWhiteSpace(ApiKey))
+                AppendLog($"未填写 API Key，仅使用程序规则分类（{needClassify.Count} 条）...");
+            else
+                AppendLog($"开始 AI 分类（{needClassify.Count} 条）...");
             var library = CategoryLibraryManager.Load();
             AppendLog($"已加载分类库：L1 {library.L1Rules.Count} 条，L2 {library.L2Categories.Count} 条");
-            Classifier.ClassifyAsync(needClassify, ApiKey, library, CreateStageProgress("AI 分类", 0.60), _cts!.Token).GetAwaiter().GetResult();
+            Classifier.ClassifyAsync(needClassify, ApiKey, GetApiUrl(), GetModel(), library, CreateStageProgress("AI 分类", 0.40), _cts!.Token).GetAwaiter().GetResult();
             CompleteStage();
-            AppendLog("AI 分类完成");
+            AppendLog("分类完成");
         }
         else
         {
-            StartStage("AI 分类", 0.60);
+            StartStage("AI 分类", 0.40);
             CompleteStage();
-            if (needClassify.Count > 0)
-                AppendLog("未填写 API Key，跳过 AI 分类");
         }
+
+        AppendLog($"开始难度分级（{results.Count} 条）...");
+        var difficultyClassifier = new DifficultyClassifier(ApiKey, GetApiUrl(), GetModel());
+        difficultyClassifier.ClassifyAsync(results, CreateStageProgress("难度分级", 0.20), _cts!.Token).GetAwaiter().GetResult();
+        CompleteStage();
+        AppendLog("难度分级完成");
 
         return results;
     }
