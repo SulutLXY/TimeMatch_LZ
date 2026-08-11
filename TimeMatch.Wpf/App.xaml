@@ -10,6 +10,7 @@
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
         <conv:BoolToYesNoConverter x:Key="BoolToYesNoConverter" />
         <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
+        <conv:EnumToVisibilityConverter x:Key="EnumToVisibilityConverter" />
         <conv:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
         <conv:ProcessingModeDescriptionConverter x:Key="ProcessingModeDescriptionConverter" />
         <conv:PlatformDescriptionConverter x:Key="PlatformDescriptionConverter" />

@@ -20,6 +20,8 @@ public class EnumDescriptionConverter : IValueConverter
             VideoOutputMode.Watermark => "视频水印",
             VideoOutputMode.Transcode => "MOV 转 MP4 压缩",
             VideoOutputMode.ExcelBatch => "表格批量处理",
+            VideoOutputMode.Merge => "视频合并",
+            VideoOutputMode.Split => "视频拆分",
             _ => value?.ToString() ?? string.Empty
         };
     }

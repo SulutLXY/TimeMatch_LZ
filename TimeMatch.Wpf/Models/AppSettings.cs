@@ -16,4 +16,10 @@ public class AppSettings
     public string LastWatermarkPath { get; set; } = string.Empty;
     public WatermarkConfig WatermarkConfig { get; set; } = new();
     public ProcessingOptions VideoOutputOptions { get; set; } = new();
+
+    // Merge / Split 配置
+    public string MergeOutputVideoPath { get; set; } = string.Empty;
+    public string MergeTableOutputPath { get; set; } = string.Empty;
+    public string SplitMergedVideoPath { get; set; } = string.Empty;
+    public string SplitTablePath { get; set; } = string.Empty;
 }

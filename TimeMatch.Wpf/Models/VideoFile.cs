@@ -25,7 +25,9 @@ public enum VideoOutputMode
 {
     Watermark,
     Transcode,
-    ExcelBatch
+    ExcelBatch,
+    Merge,
+    Split
 }
 
 public partial class VideoFile : ObservableObject
@@ -166,6 +168,24 @@ public partial class ProcessingOptions : ObservableObject
 
     [ObservableProperty]
     private int _audioBitrateKbps = 128;
+
+    [ObservableProperty]
+    private int _mergeResolutionWidth = 1920;
+
+    [ObservableProperty]
+    private int _mergeResolutionHeight = 1080;
+
+    [ObservableProperty]
+    private double _mergeFps = 60.0;
+
+    [ObservableProperty]
+    private int _mergeCrf = 18;
+
+    [ObservableProperty]
+    private string _mergePreset = "fast";
+
+    [ObservableProperty]
+    private bool _splitUseCopyCodec;
 
     public bool CustomBitrateEnabled => !PreserveBitrate;
     public bool HasResolution => ResolutionWidth.HasValue && ResolutionHeight.HasValue;

@@ -135,13 +135,13 @@
                                     </ComboBox>
                                     <TextBlock Text="仅扫描视频，输出时长/分辨率/路径"
                                                FontSize="11" Foreground="#666666"
-                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoOnly}" />
+                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=VideoOnly}" />
                                     <TextBlock Text="读取表格，对修改要求进行程序规则分类"
                                                FontSize="11" Foreground="#666666"
-                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=TableOnly}" />
+                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=TableOnly}" />
                                     <TextBlock Text="视频与表格对照，匹配/新增/缺失并分类"
                                                FontSize="11" Foreground="#666666"
-                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=VideoAndTable}" />
+                                               Visibility="{Binding SelectedMode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=VideoAndTable}" />
                                 </StackPanel>
                             </Border>
 
@@ -239,7 +239,13 @@
 
         <!-- Footer -->
         <Border Grid.Row="2" Background="#1E1E1E" Padding="16,6">
-            <TextBlock Text="TimeMatch v1.0.6 - 视频时长核对与需求分类工具" Foreground="#888888" FontSize="11" />
+            <TextBlock Foreground="#888888" FontSize="11">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="TimeMatch {0} - 视频时长核对与需求分类工具">
+                        <Binding Path="ApplicationVersion" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
         </Border>
     </Grid>
 </Window>

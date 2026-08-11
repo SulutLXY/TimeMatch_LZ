@@ -33,6 +33,11 @@ Thumbs.db
 ## Logs
 *.log
 
+## Python
+__pycache__/
+*.pyc
+*.pyo
+
 ## User secrets / settings
 *.settings.json
 

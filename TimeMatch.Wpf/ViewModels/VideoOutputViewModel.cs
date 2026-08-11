@@ -15,6 +15,7 @@ public partial class VideoOutputViewModel : ObservableObject
 {
     private readonly FfmpegService _ffmpegService;
     private readonly ExcelService _excelService;
+    private readonly VideoMergeSplitService _mergeSplitService;
     private CancellationTokenSource? _cts;
     private bool _isInitializing;
 
@@ -29,6 +30,18 @@ public partial class VideoOutputViewModel : ObservableObject
 
     [ObservableProperty]
     private string _excelPath = string.Empty;
+
+    [ObservableProperty]
+    private string _mergeOutputVideoPath = string.Empty;
+
+    [ObservableProperty]
+    private string _mergeTableOutputPath = string.Empty;
+
+    [ObservableProperty]
+    private string _splitMergedVideoPath = string.Empty;
+
+    [ObservableProperty]
+    private string _splitTablePath = string.Empty;
 
     [ObservableProperty]
     private ObservableCollection<VideoFile> _videoFiles = new();
@@ -63,24 +76,46 @@ public partial class VideoOutputViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasFfmpeg))]
     private bool _ffmpegAvailable;
 
-    public bool CanStartProcessing =>
-        !IsProcessing &&
-        VideoFiles.Any(f => f.IsSelected) &&
-        FfmpegAvailable &&
-        (ProcessingOptions.Mode != VideoOutputMode.ExcelBatch ||
-         (!string.IsNullOrEmpty(ExcelPath) && File.Exists(ExcelPath) && ExcelEntries.Count > 0));
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMergeSplitService))]
+    private bool _mergeSplitAvailable;
+
+    public bool CanStartProcessing
+    {
+        get
+        {
+            if (IsProcessing || !FfmpegAvailable) return false;
+
+            return ProcessingOptions.Mode switch
+            {
+                VideoOutputMode.Merge => Directory.Exists(SourcePath) &&
+                                         !string.IsNullOrWhiteSpace(MergeOutputVideoPath),
+                VideoOutputMode.Split => File.Exists(SplitMergedVideoPath) &&
+                                         File.Exists(SplitTablePath) &&
+                                         !string.IsNullOrWhiteSpace(OutputPath),
+                VideoOutputMode.ExcelBatch => VideoFiles.Any(f => f.IsSelected) &&
+                                              !string.IsNullOrEmpty(ExcelPath) &&
+                                              File.Exists(ExcelPath) &&
+                                              ExcelEntries.Count > 0,
+                _ => VideoFiles.Any(f => f.IsSelected),
+            };
+        }
+    }
 
     public bool IsNotProcessing => !IsProcessing;
     public bool HasFfmpeg => FfmpegAvailable;
+    public bool HasMergeSplitService => MergeSplitAvailable;
 
     public VideoOutputViewModel()
     {
         _ffmpegService = new FfmpegService();
         _excelService = new ExcelService();
+        _mergeSplitService = new VideoMergeSplitService();
 
         try
         {
             FfmpegAvailable = _ffmpegService.IsAvailable;
+            MergeSplitAvailable = _mergeSplitService.IsAvailable;
             LoadSettings();
         }
         catch (Exception ex)
@@ -101,6 +136,19 @@ public partial class VideoOutputViewModel : ObservableObject
 
         foreach (var file in VideoFiles)
             file.PropertyChanged += OnVideoFilePropertyChanged;
+
+        PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SourcePath) && !_isInitializing)
+        {
+            if (ProcessingOptions.Mode != VideoOutputMode.Split)
+            {
+                _ = ScanVideosAsync();
+            }
+        }
     }
 
     private void OnVideoFilePropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -111,8 +159,14 @@ public partial class VideoOutputViewModel : ObservableObject
 
     partial void OnIsProcessingChanged(bool value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnFfmpegAvailableChanged(bool value) => StartProcessingCommand.NotifyCanExecuteChanged();
+    partial void OnMergeSplitAvailableChanged(bool value) => StartProcessingCommand.NotifyCanExecuteChanged();
     partial void OnExcelPathChanged(string value) => OnPropertyChanged(nameof(CanStartProcessing));
     partial void OnExcelEntriesChanged(List<ExcelVideoEntry> value) => OnPropertyChanged(nameof(CanStartProcessing));
+    partial void OnSourcePathChanged(string value) => OnPropertyChanged(nameof(CanStartProcessing));
+    partial void OnMergeOutputVideoPathChanged(string value) => OnPropertyChanged(nameof(CanStartProcessing));
+    partial void OnMergeTableOutputPathChanged(string value) => OnPropertyChanged(nameof(CanStartProcessing));
+    partial void OnSplitMergedVideoPathChanged(string value) => OnPropertyChanged(nameof(CanStartProcessing));
+    partial void OnSplitTablePathChanged(string value) => OnPropertyChanged(nameof(CanStartProcessing));
 
     partial void OnProcessingOptionsChanged(ProcessingOptions value)
     {
@@ -126,9 +180,15 @@ public partial class VideoOutputViewModel : ObservableObject
     private void OnProcessingOptionsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_isInitializing) return;
-        if (e.PropertyName == nameof(ProcessingOptions.Mode) && !string.IsNullOrEmpty(SourcePath) && Directory.Exists(SourcePath))
+
+        if (e.PropertyName == nameof(ProcessingOptions.Mode))
         {
-            _ = ScanVideosAsync();
+            StartProcessingCommand.NotifyCanExecuteChanged();
+            if (!string.IsNullOrEmpty(SourcePath) && Directory.Exists(SourcePath) &&
+                ProcessingOptions.Mode != VideoOutputMode.Split)
+            {
+                _ = ScanVideosAsync();
+            }
         }
     }
 
@@ -144,6 +204,11 @@ public partial class VideoOutputViewModel : ObservableObject
             WatermarkPath = settings.LastWatermarkPath;
             WatermarkConfig = settings.WatermarkConfig;
             ProcessingOptions = settings.VideoOutputOptions;
+
+            MergeOutputVideoPath = settings.MergeOutputVideoPath;
+            MergeTableOutputPath = settings.MergeTableOutputPath;
+            SplitMergedVideoPath = settings.SplitMergedVideoPath;
+            SplitTablePath = settings.SplitTablePath;
         }
         catch (Exception ex)
         {
@@ -165,6 +230,11 @@ public partial class VideoOutputViewModel : ObservableObject
             settings.LastWatermarkPath = WatermarkPath;
             settings.WatermarkConfig = WatermarkConfig;
             settings.VideoOutputOptions = ProcessingOptions;
+
+            settings.MergeOutputVideoPath = MergeOutputVideoPath;
+            settings.MergeTableOutputPath = MergeTableOutputPath;
+            settings.SplitMergedVideoPath = SplitMergedVideoPath;
+            settings.SplitTablePath = SplitTablePath;
             ConfigManager.Save(settings);
         }
         catch (Exception ex)
@@ -180,6 +250,10 @@ public partial class VideoOutputViewModel : ObservableObject
         if (dialog.ShowDialog() == true)
         {
             SourcePath = dialog.FolderName;
+            if (ProcessingOptions.Mode != VideoOutputMode.Split)
+            {
+                _ = ScanVideosAsync();
+            }
         }
     }
 
@@ -200,7 +274,9 @@ public partial class VideoOutputViewModel : ObservableObject
         {
             Title = "选择水印图片",
             Filter = "图片文件|*.png;*.jpg;*.jpeg;*.bmp",
-            InitialDirectory = string.IsNullOrEmpty(WatermarkPath) ? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) : Path.GetDirectoryName(WatermarkPath)
+            InitialDirectory = string.IsNullOrEmpty(WatermarkPath) || !File.Exists(WatermarkPath)
+                ? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
+                : Path.GetDirectoryName(WatermarkPath)
         };
         if (dialog.ShowDialog() == true)
         {
@@ -216,7 +292,9 @@ public partial class VideoOutputViewModel : ObservableObject
         {
             Title = "选择 Excel 表格",
             Filter = "Excel 文件|*.xlsx",
-            InitialDirectory = string.IsNullOrEmpty(ExcelPath) ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) : Path.GetDirectoryName(ExcelPath)
+            InitialDirectory = string.IsNullOrEmpty(ExcelPath) || !File.Exists(ExcelPath)
+                ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                : Path.GetDirectoryName(ExcelPath)
         };
         if (dialog.ShowDialog() == true)
         {
@@ -224,6 +302,80 @@ public partial class VideoOutputViewModel : ObservableObject
             ExcelEntries = _excelService.ReadVideoEntries(ExcelPath);
             AppendLog($"已加载 Excel：{ExcelEntries.Count} 条记录");
             await ScanVideosAsync();
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseMergeOutputVideo()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "选择合并输出视频",
+            Filter = "MP4 视频|*.mp4",
+            DefaultExt = "mp4",
+            InitialDirectory = string.IsNullOrEmpty(MergeOutputVideoPath) || !Directory.Exists(Path.GetDirectoryName(MergeOutputVideoPath))
+                ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                : Path.GetDirectoryName(MergeOutputVideoPath)
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            MergeOutputVideoPath = dialog.FileName;
+            if (string.IsNullOrEmpty(MergeTableOutputPath))
+            {
+                MergeTableOutputPath = Path.ChangeExtension(dialog.FileName, ".csv");
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseMergeTableOutput()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "选择记录表输出路径",
+            Filter = "CSV 表格|*.csv",
+            DefaultExt = "csv",
+            InitialDirectory = string.IsNullOrEmpty(MergeTableOutputPath) || !Directory.Exists(Path.GetDirectoryName(MergeTableOutputPath))
+                ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                : Path.GetDirectoryName(MergeTableOutputPath)
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            MergeTableOutputPath = dialog.FileName;
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseSplitMergedVideo()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "选择合并后的视频",
+            Filter = "视频文件|*.mp4;*.mov;*.mkv;*.avi",
+            InitialDirectory = string.IsNullOrEmpty(SplitMergedVideoPath) || !File.Exists(SplitMergedVideoPath)
+                ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                : Path.GetDirectoryName(SplitMergedVideoPath)
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            SplitMergedVideoPath = dialog.FileName;
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseSplitTable()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "选择记录表 CSV",
+            Filter = "CSV 表格|*.csv",
+            InitialDirectory = string.IsNullOrEmpty(SplitTablePath) || !File.Exists(SplitTablePath)
+                ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                : Path.GetDirectoryName(SplitTablePath)
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            SplitTablePath = dialog.FileName;
         }
     }
 
@@ -293,8 +445,13 @@ public partial class VideoOutputViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanStartProcessing))]
     private async Task StartProcessing()
     {
-        if (string.IsNullOrEmpty(OutputPath)) OutputPath = SourcePath + "_output";
-        if (!string.IsNullOrWhiteSpace(WatermarkPath) && !File.Exists(WatermarkPath))
+        if (ProcessingOptions.Mode != VideoOutputMode.Split && string.IsNullOrEmpty(OutputPath))
+        {
+            OutputPath = SourcePath + "_output";
+        }
+
+        if (!string.IsNullOrWhiteSpace(WatermarkPath) && !File.Exists(WatermarkPath) &&
+            ProcessingOptions.Mode == VideoOutputMode.Watermark)
         {
             MessageBox.Show("水印图片路径无效，将不添加水印继续处理。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
             WatermarkPath = string.Empty;
@@ -309,6 +466,116 @@ public partial class VideoOutputViewModel : ObservableObject
 
         SaveSettings();
 
+        try
+        {
+            switch (ProcessingOptions.Mode)
+            {
+                case VideoOutputMode.Merge:
+                    await ProcessMergeAsync();
+                    break;
+                case VideoOutputMode.Split:
+                    await ProcessSplitAsync();
+                    break;
+                default:
+                    await ProcessDefaultAsync();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"处理异常: {ex.Message}");
+            MessageBox.Show($"处理过程中发生错误:\n{ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsProcessing = false;
+            TotalProgress = 100;
+            AppendLog("处理完毕");
+        }
+    }
+
+    private async Task ProcessMergeAsync()
+    {
+        if (string.IsNullOrEmpty(MergeOutputVideoPath))
+        {
+            AppendLog("错误：未指定合并输出视频路径");
+            return;
+        }
+        if (string.IsNullOrEmpty(SourcePath) || !Directory.Exists(SourcePath))
+        {
+            AppendLog("错误：未指定源文件夹");
+            return;
+        }
+
+        var tablePath = string.IsNullOrEmpty(MergeTableOutputPath)
+            ? Path.ChangeExtension(MergeOutputVideoPath, ".csv")
+            : MergeTableOutputPath;
+
+        var progress = new Progress<double>(p => TotalProgress = p * 100);
+        var (success, error) = await _mergeSplitService.MergeAsync(
+            SourcePath,
+            MergeOutputVideoPath,
+            tablePath,
+            ProcessingOptions.MergeResolutionWidth,
+            ProcessingOptions.MergeResolutionHeight,
+            ProcessingOptions.MergeFps,
+            ProcessingOptions.MergeCrf,
+            ProcessingOptions.MergePreset,
+            progress,
+            _cts!.Token);
+
+        if (success)
+        {
+            AppendLog($"合并完成：{MergeOutputVideoPath}");
+            AppendLog($"记录表：{tablePath}");
+        }
+        else
+        {
+            AppendLog($"合并失败：{error}");
+            MessageBox.Show($"合并失败：{error}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async Task ProcessSplitAsync()
+    {
+        if (!File.Exists(SplitMergedVideoPath))
+        {
+            AppendLog("错误：合并视频不存在");
+            return;
+        }
+        if (!File.Exists(SplitTablePath))
+        {
+            AppendLog("错误：记录表不存在");
+            return;
+        }
+        if (string.IsNullOrEmpty(OutputPath))
+        {
+            AppendLog("错误：未指定输出文件夹");
+            return;
+        }
+
+        var progress = new Progress<double>(p => TotalProgress = p * 100);
+        var (success, error, count) = await _mergeSplitService.SplitAsync(
+            SplitMergedVideoPath,
+            SplitTablePath,
+            OutputPath,
+            ProcessingOptions.SplitUseCopyCodec,
+            progress,
+            _cts!.Token);
+
+        if (success)
+        {
+            AppendLog($"拆分完成，共 {count} 个片段，输出到：{OutputPath}");
+        }
+        else
+        {
+            AppendLog($"拆分失败：{error}");
+            MessageBox.Show($"拆分失败：{error}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async Task ProcessDefaultAsync()
+    {
         var selectedFiles = VideoFiles.Where(f => f.IsSelected).ToList();
         TotalCount = selectedFiles.Count;
 
@@ -335,7 +602,7 @@ public partial class VideoOutputViewModel : ObservableObject
                 if (maxWidth > 0 && maxHeight > 0)
                 {
                     tempTileWatermarkPath = await _ffmpegService.GenerateTiledWatermarkAsync(
-                        WatermarkConfig.ImagePath, maxWidth, maxHeight, _cts.Token);
+                        WatermarkConfig.ImagePath, maxWidth, maxHeight, _cts!.Token);
                     if (!string.IsNullOrEmpty(tempTileWatermarkPath))
                     {
                         tiledWatermarkConfig = new WatermarkConfig
@@ -367,7 +634,7 @@ public partial class VideoOutputViewModel : ObservableObject
 
             foreach (var file in selectedFiles)
             {
-                if (_cts.IsCancellationRequested) break;
+                if (_cts!.IsCancellationRequested) break;
 
                 file.Status = ProcessingStatus.Processing;
                 file.Progress = 0;
@@ -392,7 +659,7 @@ public partial class VideoOutputViewModel : ObservableObject
                     : null;
                 var effectiveWatermark = tiledWatermarkConfig ?? WatermarkConfig;
                 var (success, error) = await _ffmpegService.ProcessVideoAsync(
-                    file.FilePath, outputFile, effectiveWatermark, ProcessingOptions, targetDuration, progress, _cts.Token);
+                    file.FilePath, outputFile, effectiveWatermark, ProcessingOptions, targetDuration, progress, _cts!.Token);
 
                 if (_cts.IsCancellationRequested)
                 {
@@ -414,17 +681,8 @@ public partial class VideoOutputViewModel : ObservableObject
                 AppendLog($"[{file.StatusMessage}] {file.FileName}");
             }
         }
-        catch (Exception ex)
-        {
-            AppendLog($"处理异常: {ex.Message}");
-            MessageBox.Show($"处理过程中发生错误:\n{ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
         finally
         {
-            IsProcessing = false;
-            TotalProgress = 100;
-            AppendLog("处理完毕");
-
             if (!string.IsNullOrEmpty(tempTileWatermarkPath) && File.Exists(tempTileWatermarkPath))
             {
                 try { File.Delete(tempTileWatermarkPath); } catch { }
@@ -460,9 +718,10 @@ public partial class VideoOutputViewModel : ObservableObject
     [RelayCommand]
     private void OpenOutputFolder()
     {
-        if (Directory.Exists(OutputPath))
+        var path = ProcessingOptions.Mode == VideoOutputMode.Split ? OutputPath : OutputPath;
+        if (Directory.Exists(path))
         {
-            Process.Start(new ProcessStartInfo("explorer.exe", OutputPath) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("explorer.exe", path) { UseShellExecute = true });
         }
     }
 
@@ -483,11 +742,5 @@ public partial class VideoOutputViewModel : ObservableObject
         if (!basePath.EndsWith(Path.DirectorySeparatorChar.ToString()))
             basePath += Path.DirectorySeparatorChar;
         return fullPath.StartsWith(basePath) ? fullPath.Substring(basePath.Length) : fullPath;
-    }
-
-    partial void OnSourcePathChanged(string value)
-    {
-        if (_isInitializing) return;
-        _ = ScanVideosAsync();
     }
 }

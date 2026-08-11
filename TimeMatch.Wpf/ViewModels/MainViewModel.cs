@@ -64,6 +64,16 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<MatchResult> Results { get; } = new();
 
+    public string ApplicationVersion { get; } = GetApplicationVersion();
+
+    private static string GetApplicationVersion()
+    {
+        var assembly = System.Reflection.Assembly.GetEntryAssembly()
+                       ?? System.Reflection.Assembly.GetExecutingAssembly();
+        var version = assembly?.GetName().Version;
+        return version != null ? $"v{version.Major}.{version.Minor}.{version.Build}" : "v1.0.7";
+    }
+
     public bool IsNotProcessing => !IsProcessing;
 
     public bool CanStartProcessing => !IsProcessing && SelectedMode switch

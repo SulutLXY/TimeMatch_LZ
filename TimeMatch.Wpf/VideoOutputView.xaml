@@ -17,8 +17,10 @@
         <!-- Left Panel: Settings -->
         <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <!-- Source Folder -->
-                <Border Style="{StaticResource SectionBorderStyle}">
+                <!-- Source Folder (for Watermark / Transcode / ExcelBatch / Merge) -->
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Watermark}"
+                        d:Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock Text="源文件夹" Style="{StaticResource HeaderTextStyle}" />
                         <Border Style="{StaticResource DropZoneBorderStyle}" AllowDrop="True">
@@ -31,6 +33,69 @@
                             </StackPanel>
                         </Border>
                         <Button Content="浏览..." Command="{Binding BrowseSourceCommand}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Transcode}"
+                        d:Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="源文件夹" Style="{StaticResource HeaderTextStyle}" />
+                        <Border Style="{StaticResource DropZoneBorderStyle}" AllowDrop="True">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="&#x1F4C1;" FontSize="32" HorizontalAlignment="Center" />
+                                <TextBlock Text="拖拽文件夹到此处" HorizontalAlignment="Center" Margin="0,8" />
+                                <TextBlock Text="或点击浏览" HorizontalAlignment="Center" Foreground="#666666" />
+                                <TextBlock Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"
+                                         MaxWidth="260" Margin="0,8,0,0" ToolTip="{Binding SourcePath}" />
+                            </StackPanel>
+                        </Border>
+                        <Button Content="浏览..." Command="{Binding BrowseSourceCommand}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ExcelBatch}"
+                        d:Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="源文件夹" Style="{StaticResource HeaderTextStyle}" />
+                        <Border Style="{StaticResource DropZoneBorderStyle}" AllowDrop="True">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="&#x1F4C1;" FontSize="32" HorizontalAlignment="Center" />
+                                <TextBlock Text="拖拽文件夹到此处" HorizontalAlignment="Center" Margin="0,8" />
+                                <TextBlock Text="或点击浏览" HorizontalAlignment="Center" Foreground="#666666" />
+                                <TextBlock Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"
+                                         MaxWidth="260" Margin="0,8,0,0" ToolTip="{Binding SourcePath}" />
+                            </StackPanel>
+                        </Border>
+                        <Button Content="浏览..." Command="{Binding BrowseSourceCommand}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Merge}"
+                        d:Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="源文件夹" Style="{StaticResource HeaderTextStyle}" />
+                        <Border Style="{StaticResource DropZoneBorderStyle}" AllowDrop="True">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="&#x1F4C1;" FontSize="32" HorizontalAlignment="Center" />
+                                <TextBlock Text="拖拽文件夹到此处" HorizontalAlignment="Center" Margin="0,8" />
+                                <TextBlock Text="或点击浏览" HorizontalAlignment="Center" Foreground="#666666" />
+                                <TextBlock Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"
+                                         MaxWidth="260" Margin="0,8,0,0" ToolTip="{Binding SourcePath}" />
+                            </StackPanel>
+                        </Border>
+                        <Button Content="浏览..." Command="{Binding BrowseSourceCommand}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Merged Video Input (for Split) -->
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Split}"
+                        d:Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="合并后的视频" Style="{StaticResource HeaderTextStyle}" />
+                        <TextBox Text="{Binding SplitMergedVideoPath, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="True" Padding="8" Margin="0,0,0,8" ToolTip="{Binding SplitMergedVideoPath}" />
+                        <Button Content="浏览..." Command="{Binding BrowseSplitMergedVideoCommand}" />
                     </StackPanel>
                 </Border>
 
@@ -54,6 +119,8 @@
                                     <models:VideoOutputMode>Watermark</models:VideoOutputMode>
                                     <models:VideoOutputMode>Transcode</models:VideoOutputMode>
                                     <models:VideoOutputMode>ExcelBatch</models:VideoOutputMode>
+                                    <models:VideoOutputMode>Merge</models:VideoOutputMode>
+                                    <models:VideoOutputMode>Split</models:VideoOutputMode>
                                 </x:Array>
                             </ComboBox.ItemsSource>
                             <ComboBox.ItemTemplate>
@@ -63,17 +130,21 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <TextBlock Text="水印模式：给视频添加防盗录水印" FontSize="11" Foreground="#666666"
-                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Watermark}" />
+                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Watermark}" />
                         <TextBlock Text="转码模式：MOV 转 MP4，统一 1080P/30fps/3000kbps" FontSize="11" Foreground="#666666"
-                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Transcode}" />
+                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Transcode}" />
                         <TextBlock Text="表格模式：按 Excel 文件名匹配并统一时长" FontSize="11" Foreground="#666666"
-                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=ExcelBatch}" />
+                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ExcelBatch}" />
+                        <TextBlock Text="合并模式：将多个视频统一高清化并合并为一个视频，生成 CSV 记录表" FontSize="11" Foreground="#666666"
+                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Merge}" />
+                        <TextBlock Text="拆分模式：根据 CSV 记录表将合并视频切回原始片段" FontSize="11" Foreground="#666666"
+                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Split}" />
                     </StackPanel>
                 </Border>
 
                 <!-- Watermark Settings -->
                 <Border Style="{StaticResource SectionBorderStyle}"
-                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Watermark}">
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Watermark}">
                     <StackPanel>
                         <TextBlock Text="水印设置" Style="{StaticResource HeaderTextStyle}" />
 
@@ -120,7 +191,7 @@
 
                 <!-- Transcode Settings -->
                 <Border Style="{StaticResource SectionBorderStyle}"
-                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Transcode}">
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Transcode}">
                     <StackPanel>
                         <TextBlock Text="常见视频转 MP4 压缩" Style="{StaticResource HeaderTextStyle}" />
                         <TextBlock Text="支持 MOV / MP4 / AVI / MKV / WMV 等常见格式" Margin="0,4" />
@@ -134,7 +205,7 @@
 
                 <!-- Excel Batch Settings -->
                 <Border Style="{StaticResource SectionBorderStyle}"
-                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=ExcelBatch}">
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ExcelBatch}">
                     <StackPanel>
                         <TextBlock Text="表格批量处理" Style="{StaticResource HeaderTextStyle}" />
                         <Button Content="选择 Excel 表格..." Command="{Binding BrowseExcelCommand}" Margin="0,0,0,8" />
@@ -146,73 +217,293 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Processing Options -->
-                <Border Style="{StaticResource SectionBorderStyle}">
+                <!-- Merge Settings -->
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Merge}">
+                    <StackPanel>
+                        <TextBlock Text="视频合并设置" Style="{StaticResource HeaderTextStyle}" />
+                        <TextBlock Text="合并输出视频" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding MergeOutputVideoPath, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" Padding="8" Margin="0,0,0,8" />
+                        <Button Content="浏览..." Command="{Binding BrowseMergeOutputVideoCommand}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="记录表输出路径" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding MergeTableOutputPath, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" Padding="8" Margin="0,0,0,8" />
+                        <Button Content="浏览..." Command="{Binding BrowseMergeTableOutputCommand}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="目标分辨率" Margin="0,8,0,4" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding ProcessingOptions.MergeResolutionWidth}" Padding="4" />
+                            <TextBlock Grid.Column="1" Text="x" Margin="8,0" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" Text="{Binding ProcessingOptions.MergeResolutionHeight}" Padding="4" />
+                        </Grid>
+
+                        <TextBlock Text="统一帧率 (fps)" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding ProcessingOptions.MergeFps}" Padding="4" Margin="0,0,0,8" />
+
+                        <TextBlock Text="CRF 质量" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding ProcessingOptions.MergeCrf}" Padding="4" Margin="0,0,0,8" />
+
+                        <TextBlock Text="编码预设" Margin="0,8,0,4" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.MergePreset}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>ultrafast</system:String>
+                                    <system:String>superfast</system:String>
+                                    <system:String>veryfast</system:String>
+                                    <system:String>faster</system:String>
+                                    <system:String>fast</system:String>
+                                    <system:String>medium</system:String>
+                                    <system:String>slow</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Split Settings -->
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Split}">
+                    <StackPanel>
+                        <TextBlock Text="视频拆分设置" Style="{StaticResource HeaderTextStyle}" />
+                        <TextBlock Text="记录表 CSV" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding SplitTablePath, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" Padding="8" Margin="0,0,0,8" />
+                        <Button Content="浏览..." Command="{Binding BrowseSplitTableCommand}" Margin="0,0,0,8" />
+
+                        <CheckBox Content="使用 -c copy（不再重编码，可能有几帧偏差）"
+                                  IsChecked="{Binding ProcessingOptions.SplitUseCopyCodec}"
+                                  Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Processing Options (only for Watermark/Transcode/ExcelBatch) -->
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Watermark}"
+                        d:Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock Text="处理选项" Style="{StaticResource HeaderTextStyle}" />
+                        <CheckBox Content="保留原视频码率" IsChecked="{Binding ProcessingOptions.PreserveBitrate}" Margin="0,4" />
 
-                        <StackPanel Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Watermark}">
-                            <CheckBox Content="保留原视频码率" IsChecked="{Binding ProcessingOptions.PreserveBitrate}" Margin="0,4" />
+                        <TextBlock Text="自定义码率 (kbps)" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding ProcessingOptions.CustomBitrateKbps}"
+                                 IsEnabled="{Binding ProcessingOptions.CustomBitrateEnabled}"
+                                 Padding="4" />
 
-                            <TextBlock Text="自定义码率 (kbps)" Margin="0,8,0,4" />
-                            <TextBox Text="{Binding ProcessingOptions.CustomBitrateKbps}"
-                                     IsEnabled="{Binding ProcessingOptions.CustomBitrateEnabled}"
-                                     Padding="4" />
+                        <CheckBox Content="启用压缩/转码" IsChecked="{Binding ProcessingOptions.EnableCompression}"
+                                  Margin="0,8,0,4" />
 
-                            <CheckBox Content="启用压缩/转码" IsChecked="{Binding ProcessingOptions.EnableCompression}"
-                                      Margin="0,8,0,4" />
+                        <Grid IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding ProcessingOptions.ResolutionWidth}" Padding="4"
+                                     ToolTip="宽度（像素），留空则保持原始" />
+                            <TextBlock Grid.Column="1" Text="x" Margin="8,0" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" Text="{Binding ProcessingOptions.ResolutionHeight}" Padding="4"
+                                     ToolTip="高度（像素），留空则保持原始" />
+                        </Grid>
 
-                            <Grid IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Text="{Binding ProcessingOptions.ResolutionWidth}" Padding="4"
-                                         ToolTip="宽度（像素），留空则保持原始" />
-                                <TextBlock Grid.Column="1" Text="x" Margin="8,0" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="2" Text="{Binding ProcessingOptions.ResolutionHeight}" Padding="4"
-                                         ToolTip="高度（像素），留空则保持原始" />
-                            </Grid>
+                        <TextBlock Text="帧率 (fps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <TextBox Text="{Binding ProcessingOptions.FrameRate}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                 Padding="4" ToolTip="留空则保持原始帧率" />
 
-                            <TextBlock Text="帧率 (fps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
-                            <TextBox Text="{Binding ProcessingOptions.FrameRate}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
-                                     Padding="4" ToolTip="留空则保持原始帧率" />
+                        <TextBlock Text="视频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.VideoCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>libx264</system:String>
+                                    <system:String>libx265</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
 
-                            <TextBlock Text="视频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
-                            <ComboBox SelectedItem="{Binding ProcessingOptions.VideoCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
-                                <ComboBox.ItemsSource>
-                                    <x:Array Type="system:String">
-                                        <system:String>libx264</system:String>
-                                        <system:String>libx265</system:String>
-                                    </x:Array>
-                                </ComboBox.ItemsSource>
-                            </ComboBox>
+                        <TextBlock Text="CRF 质量（越小越好，默认23）" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <Slider Minimum="18" Maximum="35" Value="{Binding ProcessingOptions.Crf}"
+                                IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                IsSnapToTickEnabled="True" TickFrequency="1" />
 
-                            <TextBlock Text="CRF 质量（越小越好，默认23）" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
-                            <Slider Minimum="18" Maximum="35" Value="{Binding ProcessingOptions.Crf}"
-                                    IsEnabled="{Binding ProcessingOptions.EnableCompression}"
-                                    IsSnapToTickEnabled="True" TickFrequency="1" />
+                        <TextBlock Text="音频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.AudioCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>copy</system:String>
+                                    <system:String>aac</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
 
-                            <TextBlock Text="音频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
-                            <ComboBox SelectedItem="{Binding ProcessingOptions.AudioCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
-                                <ComboBox.ItemsSource>
-                                    <x:Array Type="system:String">
-                                        <system:String>copy</system:String>
-                                        <system:String>aac</system:String>
-                                    </x:Array>
-                                </ComboBox.ItemsSource>
-                            </ComboBox>
+                        <TextBlock Text="音频比特率 (kbps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <TextBox Text="{Binding ProcessingOptions.AudioBitrateKbps}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                 Padding="4" />
 
-                            <TextBlock Text="音频比特率 (kbps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
-                            <TextBox Text="{Binding ProcessingOptions.AudioBitrateKbps}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
-                                     Padding="4" />
-                        </StackPanel>
+                        <TextBlock Text="输出格式" Margin="0,8,0,4" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.OutputFormat}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>mp4</system:String>
+                                    <system:String>mov</system:String>
+                                    <system:String>avi</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
 
-                        <TextBlock Text="输出格式" Margin="0,8,0,4"
-                                   Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Watermark}" />
-                        <ComboBox SelectedItem="{Binding ProcessingOptions.OutputFormat}" Margin="0,0,0,8"
-                                  Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Watermark}">
+                        <TextBlock Text="并行处理数" Margin="0,8,0,4" />
+                        <Slider Minimum="1" Maximum="8" Value="{Binding ProcessingOptions.MaxParallelTasks}"
+                                IsSnapToTickEnabled="True" TickFrequency="1" />
+
+                        <CheckBox Content="保持目录结构" IsChecked="{Binding ProcessingOptions.KeepFolderStructure}"
+                                  Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Transcode}"
+                        d:Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="处理选项" Style="{StaticResource HeaderTextStyle}" />
+                        <CheckBox Content="保留原视频码率" IsChecked="{Binding ProcessingOptions.PreserveBitrate}" Margin="0,4" />
+
+                        <TextBlock Text="自定义码率 (kbps)" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding ProcessingOptions.CustomBitrateKbps}"
+                                 IsEnabled="{Binding ProcessingOptions.CustomBitrateEnabled}"
+                                 Padding="4" />
+
+                        <CheckBox Content="启用压缩/转码" IsChecked="{Binding ProcessingOptions.EnableCompression}"
+                                  Margin="0,8,0,4" />
+
+                        <Grid IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding ProcessingOptions.ResolutionWidth}" Padding="4"
+                                     ToolTip="宽度（像素），留空则保持原始" />
+                            <TextBlock Grid.Column="1" Text="x" Margin="8,0" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" Text="{Binding ProcessingOptions.ResolutionHeight}" Padding="4"
+                                     ToolTip="高度（像素），留空则保持原始" />
+                        </Grid>
+
+                        <TextBlock Text="帧率 (fps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <TextBox Text="{Binding ProcessingOptions.FrameRate}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                 Padding="4" ToolTip="留空则保持原始帧率" />
+
+                        <TextBlock Text="视频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.VideoCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>libx264</system:String>
+                                    <system:String>libx265</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+
+                        <TextBlock Text="CRF 质量（越小越好，默认23）" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <Slider Minimum="18" Maximum="35" Value="{Binding ProcessingOptions.Crf}"
+                                IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                IsSnapToTickEnabled="True" TickFrequency="1" />
+
+                        <TextBlock Text="音频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.AudioCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>copy</system:String>
+                                    <system:String>aac</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+
+                        <TextBlock Text="音频比特率 (kbps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <TextBox Text="{Binding ProcessingOptions.AudioBitrateKbps}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                 Padding="4" />
+
+                        <TextBlock Text="输出格式" Margin="0,8,0,4" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.OutputFormat}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>mp4</system:String>
+                                    <system:String>mov</system:String>
+                                    <system:String>avi</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+
+                        <TextBlock Text="并行处理数" Margin="0,8,0,4" />
+                        <Slider Minimum="1" Maximum="8" Value="{Binding ProcessingOptions.MaxParallelTasks}"
+                                IsSnapToTickEnabled="True" TickFrequency="1" />
+
+                        <CheckBox Content="保持目录结构" IsChecked="{Binding ProcessingOptions.KeepFolderStructure}"
+                                  Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SectionBorderStyle}"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ExcelBatch}"
+                        d:Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="处理选项" Style="{StaticResource HeaderTextStyle}" />
+                        <CheckBox Content="保留原视频码率" IsChecked="{Binding ProcessingOptions.PreserveBitrate}" Margin="0,4" />
+
+                        <TextBlock Text="自定义码率 (kbps)" Margin="0,8,0,4" />
+                        <TextBox Text="{Binding ProcessingOptions.CustomBitrateKbps}"
+                                 IsEnabled="{Binding ProcessingOptions.CustomBitrateEnabled}"
+                                 Padding="4" />
+
+                        <CheckBox Content="启用压缩/转码" IsChecked="{Binding ProcessingOptions.EnableCompression}"
+                                  Margin="0,8,0,4" />
+
+                        <Grid IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding ProcessingOptions.ResolutionWidth}" Padding="4"
+                                     ToolTip="宽度（像素），留空则保持原始" />
+                            <TextBlock Grid.Column="1" Text="x" Margin="8,0" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" Text="{Binding ProcessingOptions.ResolutionHeight}" Padding="4"
+                                     ToolTip="高度（像素），留空则保持原始" />
+                        </Grid>
+
+                        <TextBlock Text="帧率 (fps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <TextBox Text="{Binding ProcessingOptions.FrameRate}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                 Padding="4" ToolTip="留空则保持原始帧率" />
+
+                        <TextBlock Text="视频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.VideoCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>libx264</system:String>
+                                    <system:String>libx265</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+
+                        <TextBlock Text="CRF 质量（越小越好，默认23）" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <Slider Minimum="18" Maximum="35" Value="{Binding ProcessingOptions.Crf}"
+                                IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                IsSnapToTickEnabled="True" TickFrequency="1" />
+
+                        <TextBlock Text="音频编码器" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.AudioCodec}" IsEnabled="{Binding ProcessingOptions.EnableCompression}" Margin="0,0,0,8">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="system:String">
+                                    <system:String>copy</system:String>
+                                    <system:String>aac</system:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+
+                        <TextBlock Text="音频比特率 (kbps)" Margin="0,8,0,4" IsEnabled="{Binding ProcessingOptions.EnableCompression}" />
+                        <TextBox Text="{Binding ProcessingOptions.AudioBitrateKbps}" IsEnabled="{Binding ProcessingOptions.EnableCompression}"
+                                 Padding="4" />
+
+                        <TextBlock Text="输出格式" Margin="0,8,0,4" />
+                        <ComboBox SelectedItem="{Binding ProcessingOptions.OutputFormat}" Margin="0,0,0,8">
                             <ComboBox.ItemsSource>
                                 <x:Array Type="system:String">
                                     <system:String>mp4</system:String>
@@ -244,10 +535,36 @@
             </Grid.RowDefinitions>
 
             <!-- File Actions -->
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Watermark}"
+                        d:Visibility="Collapsed">
                 <Button Content="全选" Command="{Binding SelectAllCommand}" Margin="0,0,4,0" />
                 <Button Content="全不选" Command="{Binding SelectNoneCommand}" Margin="0,0,4,0" />
                 <Button Content="反选" Command="{Binding InvertSelectionCommand}" Margin="0,0,16,0" />
+                <TextBlock Text="{Binding VideoFiles.Count, StringFormat='共 {0} 个文件'}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Transcode}"
+                        d:Visibility="Collapsed">
+                <Button Content="全选" Command="{Binding SelectAllCommand}" Margin="0,0,4,0" />
+                <Button Content="全不选" Command="{Binding SelectNoneCommand}" Margin="0,0,4,0" />
+                <Button Content="反选" Command="{Binding InvertSelectionCommand}" Margin="0,0,16,0" />
+                <TextBlock Text="{Binding VideoFiles.Count, StringFormat='共 {0} 个文件'}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ExcelBatch}"
+                        d:Visibility="Collapsed">
+                <Button Content="全选" Command="{Binding SelectAllCommand}" Margin="0,0,4,0" />
+                <Button Content="全不选" Command="{Binding SelectNoneCommand}" Margin="0,0,4,0" />
+                <Button Content="反选" Command="{Binding InvertSelectionCommand}" Margin="0,0,16,0" />
+                <TextBlock Text="{Binding VideoFiles.Count, StringFormat='共 {0} 个文件'}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8"
+                        Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Merge}"
+                        d:Visibility="Collapsed">
+                <Button Content="全选" Command="{Binding SelectAllCommand}" Margin="0,0,4,0" IsEnabled="False" />
+                <Button Content="全不选" Command="{Binding SelectNoneCommand}" Margin="0,0,4,0" IsEnabled="False" />
+                <Button Content="反选" Command="{Binding InvertSelectionCommand}" Margin="0,0,16,0" IsEnabled="False" />
                 <TextBlock Text="{Binding VideoFiles.Count, StringFormat='共 {0} 个文件'}" VerticalAlignment="Center" />
             </StackPanel>
 
@@ -274,8 +591,10 @@
                 </StackPanel>
             </Border>
 
-            <!-- File List -->
-            <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}">
+            <!-- File List (Watermark / Transcode / ExcelBatch / Merge) -->
+            <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}"
+                    Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Watermark}"
+                    d:Visibility="Collapsed">
                 <ListView ItemsSource="{Binding VideoFiles}" Margin="-8">
                     <ListView.View>
                         <GridView>
@@ -305,6 +624,179 @@
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <ProgressBar Value="{Binding Progress}" Maximum="1" Height="16" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="实际时长" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ActualDuration, StringFormat='{}{0:F1}s'}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="目标时长" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TargetDuration, StringFormat='{}{0:F1}s'}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="状态" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StatusText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}"
+                    Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Transcode}"
+                    d:Visibility="Collapsed">
+                <ListView ItemsSource="{Binding VideoFiles}" Margin="-8">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="40">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="文件名" Width="250">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
+                                                  ToolTip="{Binding FilePath}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="大小" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FileSizeText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="进度" Width="120">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ProgressBar Value="{Binding Progress}" Maximum="1" Height="16" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="实际时长" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ActualDuration, StringFormat='{}{0:F1}s'}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="目标时长" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TargetDuration, StringFormat='{}{0:F1}s'}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="状态" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StatusText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}"
+                    Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ExcelBatch}"
+                    d:Visibility="Collapsed">
+                <ListView ItemsSource="{Binding VideoFiles}" Margin="-8">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="40">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="文件名" Width="250">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
+                                                  ToolTip="{Binding FilePath}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="大小" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FileSizeText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="进度" Width="120">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ProgressBar Value="{Binding Progress}" Maximum="1" Height="16" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="实际时长" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ActualDuration, StringFormat='{}{0:F1}s'}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="目标时长" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TargetDuration, StringFormat='{}{0:F1}s'}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="状态" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StatusText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource SectionBorderStyle}"
+                    Visibility="{Binding ProcessingOptions.Mode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Merge}"
+                    d:Visibility="Collapsed">
+                <ListView ItemsSource="{Binding VideoFiles}" Margin="-8">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="40">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" IsEnabled="False" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="文件名" Width="250">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
+                                                  ToolTip="{Binding FilePath}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="大小" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FileSizeText}" />
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>

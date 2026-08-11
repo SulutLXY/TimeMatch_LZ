@@ -3,7 +3,7 @@
   "licenses": [
     {
       "code": "A1B2-C3D4-E5F6",
-      "machineCode": "383332313039313650C68E0932353233"
+      "machineCode": "A428B70437E5004B"
     },
     {
       "code": "P0K2-C3F9-E5A8",
@@ -12,6 +12,18 @@
     {
       "code": "K9M2-P7L4-Q8R1-T3X5",
       "machineCode": "A428B76CC218004A"
+    },
+    {
+      "code": "JLGH-DURQ-HAQE",
+      "machineCode": ""
+    },
+    {
+      "code": "OTYA-34CL-SEGV",
+      "machineCode": ""
+    },
+    {
+      "code": "3YBV-2TZA-HP8E",
+      "machineCode": ""
     }
   ]
 }
